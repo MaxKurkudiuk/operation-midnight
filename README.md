@@ -1,6 +1,15 @@
-# Операція: Північ (Operation: Midnight)
+# Operation: Midnight
 
-Кооперативний 2D Point & Click веб-квест для двох гравців у реальному часі. Двоє гравців сидять за різними комп'ютерами, спілкуються голосом (Discord/Telegram) і разом тікають із засніженої резиденції Санти за 30 хвилин до опівночі.
+**«Операція: Північ»** — кооперативний 2D Point & Click веб-квест для двох гравців у реальному часі. Двоє гравців сидять за різними комп'ютерами, спілкуються голосом (Discord/Telegram) і разом тікають із засніженої резиденції Санти за 30 хвилин до опівночі.
+
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![ASP.NET Core SignalR](https://img.shields.io/badge/ASP.NET_Core-SignalR-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/signalr/introduction)
+[![Angular 21](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Web Audio API](https://img.shields.io/badge/Web_Audio-API-F9A03C?logo=webassembly&logoColor=white)](https://developer.mozilla.org/docs/Web/API/Web_Audio_API)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+
+📖 **Документація:** [Action Contract](Docs/ActionContract.md) · [План розробки](Docs/EscapeRoom_Development_Plan.md) · [Етапи](Docs/Stages) · [AGENTS.md](AGENTS.md)
 
 > **Статус:** репозиторій містить повний пакет документації (план, контракт протоколу, покрокові етапи). Код створюється послідовно за етапами `Docs/Stages/Stage-01…Stage-07`.
 

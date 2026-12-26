@@ -26,12 +26,12 @@
 
 - `Enums.cs` — `PlayerRole`, `GameStatus` (серіалізуються рядками).
 - `PuzzleStates.cs` — `Room1State`, `Room2State` (+`GiftOrder`, `LetterEntry`), `Room3State` (часи «ПУСК» — `[JsonIgnore]`, `Player*LaunchPressed` — обчислювані). Початкові значення — за контрактом §4.
-- `GameRoom.cs` — `SyncLock`, `AddSharedNote` (без дублікатів), `PlayerInfo`.
+- `GameRoom.cs` — `SyncLock`, `RoundMinutes` (копія `GameOptions.RoundMinutes` на момент створення), `AddSharedNote` (без дублікатів), `PlayerInfo`.
 - `Dtos.cs` — `JoinResultDto`, `ActionFeedbackDto`, `PlayerInfoDto`, `RoomStateDto` (поля та форма JSON — за §4).
 
 ### 2.3 Сервіси (`Services/`)
 
-- `RoomManager` — коди: 4 символи з `ABCDEFGHJKLMNPQRSTUVWXYZ` (без I/O) через `RandomNumberGenerator.GetInt32` + цикл `TryAdd`; валідація імені (trim, 2..20); `CreateRoom`/`JoinRoom`/`Reconnect`/`TryGetRoom`/`FindRoleByToken`/`HandleDisconnect`/`GetActiveRooms`/`RemoveExpiredRooms`; усі зміни стану під `lock (room.SyncLock)`; тексти помилок — рівно за §2.
+- `RoomManager` — коди: 4 символи з `ABCDEFGHJKLMNPQRSTUVWXYZ` (без I/O) через `RandomNumberGenerator.GetInt32` + цикл `TryAdd`; валідація імені (trim, 2..20); `CreateRoom`/`JoinRoom`/`Reconnect`/`TryGetRoom`/`FindRoleByToken`/`HandleDisconnect`/`GetActiveRooms`/`RemoveExpiredRooms`; усі зміни стану під `lock (room.SyncLock)`; тексти помилок — рівно за §2; тривалість раунду копіюється в `GameRoom.RoundMinutes` при створенні й використовується в `JoinRoom`.
 - `RoomStateProjector` — статичний `ToDto(GameRoom, DateTime utcNow)`: копіює всі колекції (`GarlandSequence`, `SharedNotes`, `GiftOrders`, `LetterArchive`, `GeneratorSwitches`); `remainingSeconds`/`elapsedSeconds` за §4 (WaitingForPlayers → `RoundMinutes*60`/0; InProgress → `ceil`/`floor`, не менше 0; Won/Lost → заморожено на `FinishedAtUtc`).
 - `GameTimerWorker` — кожні ~500 мс: кімнати `InProgress` з `UtcNow ≥ EndsAtUtc` → `Lost`, `FinishedAtUtc = EndsAtUtc`, `StateUpdated` після виходу з lock; раз на 5 хвилин `RemoveExpiredRooms()` (перший запуск — через ~5 хв після старту); винятки логуються й не зупиняють цикл; щосекундних broadcast немає.
 
@@ -48,10 +48,10 @@
 
 ## 3. Нюанси та відхилення від Stage-01
 
-1. **У `GameHub` немає `IOptions<GameOptions>`** (Stage-01 §1.5 її перелічує): компілятор (CS9113 + `TreatWarningsAsErrors`) забороняє невикористані параметри primary-конструктора, а на Етапі 1 хабові вони ніде не потрібні. Конфіг гри читають `RoomManager` і (на Етапах 4–6) хендлери.
-2. **`GameRoom.RoundMinutes`** — поле поза списком §1.2.3: зафіксована сигнатура `ToDto(GameRoom, DateTime)` вимагає доступу до тривалості раунду для `WaitingForPlayers → RoundMinutes*60`. `RoomManager` копіює значення з опцій при створенні кімнати.
-3. **Тексти dev-методів** (в контракті відсутні): успіх `DevSetRoom` — «Кімнату переключено на {n}.», `DevSetRemaining` — «Залишок часу встановлено: {seconds} с.»; `DevSetRemaining` не в `InProgress` — «Гра вже завершена.»; помилки кімнати/токена повторюють повідомлення `PerformAction` («Кімнату не знайдено.» / «Сесію не знайдено. Оновіть сторінку.»).
-4. **Пошук хендлера в `PerformAction` лише за `RoomIndex`** — заданий інтерфейс `IPuzzleHandler` не має члена ActionType, тому валідацію `actionType` делеговано самому хендлеру. Порожня колекція → після пройденої валідації «Невідома дія.».
+1. **У `GameHub` немає `IOptions<GameOptions>`** — хабові вони не потрібні: конфіг читають `RoomManager` і (на Етапах 4–6) хендлери. Зафіксовано в `Stage-01` §1.5.
+2. **`GameRoom.RoundMinutes`** — тривалість раунду фіксується в кімнаті при створенні (`CreateRoom` копіює `GameOptions.RoundMinutes`); `JoinRoom` бере `EndsAtUtc = now + room.RoundMinutes`, `RoomStateProjector` — `RoundMinutes * 60` для `WaitingForPlayers`. Зафіксовано в `Stage-01` §1.2/§1.3 і `ActionContract.md` §4.
+3. **Тексти dev-методів** канонізовано в `ActionContract.md` §2 («Dev-методи»): `DevSetRoom` → «Кімнату переключено на {n}.»; `DevSetRemaining` → «Залишок часу встановлено: {seconds} с.», `WaitingForPlayers` → «Очікуємо приєднання другого гравця.», `Won`/`Lost` → «Гра вже завершена.», `seconds` поза `0..RoundMinutes * 60` → «Некоректні дані дії.»; помилки кімнати/токена — як у `PerformAction`.
+4. **Пошук хендлера в `PerformAction`** на Етапі 1 — лише за `RoomIndex == CurrentRoomIndex`; порожня колекція → після пройденої валідації «Невідома дія.». Точне розрізнення «Невідома дія.» / «Ця дія зараз недоступна.» за `actionType` додається на Етапі 4 (`ActionTypes.Room*Actions` + `IsKnown` / `IsActionOfRoom` у хабі, див. `Stage-04` §4.1).
 5. **Порядок валідації `JoinRoom`**: ім'я → код → існування кімнати → заповненість → статус (порядок таблиці помилок §2).
 6. **`GiftOrders`/`LetterArchive` порожні** до Етапу 5 (`GameRules.CreateRoom2State()`); поки що DTO повертає порожні масиви.
 7. **Валідація коду мягша за генерацію**: вхідний код — 4 літери A–Z (включно з I/O), а генеровані коди I/O не містять; код з I/O пройде валідацію, але дасть «Кімнату не знайдено.».
@@ -74,7 +74,7 @@
 - `IPuzzleHandler.Handle` викликається хабом **всередині `lock (room.SyncLock)`**: хендлер мусить бути чистим і синхронним — без `await`, без `IHubContext`, без серіалізації; лише змінює `GameRoom` і повертає `PuzzleResult`.
 - Після будь-якої дії в `InProgress` хаб **завжди** розсилає `StateUpdated` у групу (навіть якщо хендлер повернув `success: false` або дія невідома) — хендлер нічого не транслює сам.
 - `PuzzleResult.Partner` хаб надсилає через `GroupExcept(roomCode, callerConnectionId)` — лише сценарії «ПУСК» (§5 контракту).
-- Хаб обирає хендлер лише за `RoomIndex`: якщо знадобиться фільтрація за actionType на рівні хаба — розширювати інтерфейс `IPuzzleHandler`.
+- На Етапі 4 `GameHub` додатково перевіряє `actionType` через `ActionTypes` (`IsKnown` / `IsActionOfRoom`) до пошуку хендлера; інтерфейс `IPuzzleHandler` не змінюється. Хендлери мають `default`-гілку для прямих тестів: `ActionTypes.IsKnown(actionType)` → «Ця дія зараз недоступна.», інакше → «Невідома дія.».
 - `Room3PuzzleHandler` читає `GameOptions.LaunchWindowSeconds` — через `IOptions<GameOptions>` у конструкторі; хендлери реєструвати `AddSingleton<IPuzzleHandler, ...>()` у `Program.cs`.
 - Етап 4: `ActionTypes.cs` + `GameRules.cs`; назви дій — символ у символ як у фронтендовому `action-types.ts`. Етап 5: `GameRules.CreateRoom2State()` (3 замовлення, 8 записів каталогу).
 - Нотатки сервера додавати через `room.AddSharedNote` (без дублікатів): «Радіо 104.5 FM: куранти пробили 03:45», «Перфокарта з капсули: код від гаража 2027».

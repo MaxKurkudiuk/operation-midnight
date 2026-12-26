@@ -15,9 +15,9 @@
    3. Під `lock (room.SyncLock)`:
       - `Status == WaitingForPlayers` → `{ success: false, message: "Очікуємо приєднання другого гравця." }`;
       - `Status != InProgress` → `{ success: false, message: "Гра вже завершена." }`;
-      - `actionType` не належить поточній кімнаті (`CurrentRoomIndex`) → `{ success: false, message: "Ця дія зараз недоступна." }`;
-      - невідомий `actionType` → `{ success: false, message: "Невідома дія." }`;
-      - далі — виклик хендлера поточної кімнати.
+      - `actionType` невідомий (немає в жодній кімнаті) → `{ success: false, message: "Невідома дія." }`;
+      - `actionType` — відома дія іншої кімнати (не поточної `CurrentRoomIndex`) → `{ success: false, message: "Ця дія зараз недоступна." }`;
+      - далі — виклик хендлера поточної кімнати (хендлер обирається за `RoomIndex == CurrentRoomIndex`; якщо для кімнати ще немає зареєстрованого хендлера — `{ success: false, message: "Невідома дія." }`).
    4. Якщо кроки 1–2 пройдені й гра `InProgress`, хаб **завжди** після дії (навіть якщо хендлер повернув `success: false`) робить snapshot `RoomStateDto` під lock, відпускає lock і розсилає `StateUpdated` у групу `roomCode`.
    5. Якщо хендлер повернув `Partner != null` — хаб надсилає `ActionFeedback(result.Partner)` у групу `roomCode` **крім** конекції ініціатора (`Clients.GroupExcept(roomCode, callerConnectionId)`).
    6. Хаб повертає ініціатору `result.Caller` (результат `PerformAction`).
@@ -37,8 +37,21 @@
 | `JoinRoom` | `roomCode: string`, `playerName: string` | `JoinResultDto` | Займає місце `Player2`, ставить `InProgress`, `StartedAtUtc = now`, `EndsAtUtc = now + RoundMinutes`. Хаб додає в групу та розсилає `StateUpdated`. |
 | `Reconnect` | `roomCode: string`, `playerToken: string` | `JoinResultDto` | Оновлює `ConnectionId`/`IsConnected = true`, повертає в групу, розсилає `StateUpdated`. Працює для будь-якого статусу (включно з `Won`/`Lost`). |
 | `PerformAction` | `roomCode: string`, `playerToken: string`, `actionType: string`, `payload: JsonElement` | `ActionFeedbackDto` | Див. розділ 1 та таблиці дій. |
-| `DevSetRoom` | `roomCode: string`, `playerToken: string`, `roomIndex: int` | `ActionFeedbackDto` | **Лише `Development`**. Інакше `{ success: false, message: "Невідома дія." }`. Ставить `CurrentRoomIndex` (1..3; інакше «Некоректні дані дії.»), розсилає `StateUpdated`. |
-| `DevSetRemaining` | `roomCode: string`, `playerToken: string`, `seconds: int` | `ActionFeedbackDto` | **Лише `Development`**. Для кімнати `InProgress` ставить `EndsAtUtc = now + seconds`, розсилає `StateUpdated`. Інакше `"Невідома дія."`. |
+| `DevSetRoom` | `roomCode: string`, `playerToken: string`, `roomIndex: int` | `ActionFeedbackDto` | **Лише `Development`**. Інакше `{ success: false, message: "Невідома дія.", sound: null }`. Ставить `CurrentRoomIndex` (1..3) і розсилає `StateUpdated`. Поведінка й тексти — у таблиці «Dev-методи» нижче. |
+| `DevSetRemaining` | `roomCode: string`, `playerToken: string`, `seconds: int` | `ActionFeedbackDto` | **Лише `Development`**. Інакше `{ success: false, message: "Невідома дія.", sound: null }`. Для кімнати `InProgress` ставить `EndsAtUtc = now + seconds` і розсилає `StateUpdated`. Поведінка й тексти — у таблиці «Dev-методи» нижче. |
+
+### Dev-методи (лише `Development`)
+
+Поза `Development` обидва методи повертають `{ success: false, message: "Невідома дія.", sound: null }` і не змінюють стан. Валідація `roomCode`/`playerToken` — як у `PerformAction` (§1, кроки 1–2): `Кімнату не знайдено.` / `Сесію не знайдено. Оновіть сторінку.`.
+
+| Метод | Ситуація | `success` | `message` | `sound` | Ефект |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| `DevSetRoom` | `roomIndex` поза 1..3 | false | `Некоректні дані дії.` | null | — |
+| | `roomIndex` 1..3 | true | `Кімнату переключено на {roomIndex}.` | null | `currentRoomIndex = roomIndex`, `StateUpdated`; працює за будь-якого статусу кімнати |
+| `DevSetRemaining` | `WaitingForPlayers` | false | `Очікуємо приєднання другого гравця.` | null | — |
+| | `Won` / `Lost` | false | `Гра вже завершена.` | null | — |
+| | `seconds` поза `0..RoundMinutes * 60` | false | `Некоректні дані дії.` | null | — |
+| | `InProgress` | true | `Залишок часу встановлено: {seconds} с.` | null | `EndsAtUtc = now + seconds`, `StateUpdated`; перехід у `Lost` — протягом ~0,5 с (тік `GameTimerWorker`) |
 
 ### Помилки `CreateRoom` / `JoinRoom` / `Reconnect`
 
@@ -96,6 +109,8 @@
 | `room3` | `Room3State` | Завжди присутній |
 
 **Час після завершення гри не «тікає»:** `FinishedAtUtc` виставляється в момент переходу в `Won` (час натискання «ПУСК») або в `EndsAtUtc` при переході в `Lost`. Клієнт показує витрачений час із `elapsedSeconds`, а таймер HUD під час `InProgress` рахує локально (сервер не шле щосекундних оновлень).
+
+Тривалість раунду зберігається в самій кімнаті (`GameRoom.RoundMinutes` — копія `GameOptions.RoundMinutes` на момент створення), тому `RoomStateProjector.ToDto(GameRoom, DateTime)` не залежить від DI: для `WaitingForPlayers` `remainingSeconds = RoundMinutes * 60`, а `JoinRoom` бере `EndsAtUtc = now + room.RoundMinutes`.
 
 ### `Room1State`
 | Поле | Тип | Початкове | Опис |

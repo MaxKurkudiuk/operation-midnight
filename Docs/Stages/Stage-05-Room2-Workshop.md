@@ -32,6 +32,7 @@
    - `R2_SEND_TUBE` (`Player1`, `{}`): вже відправлено → інформаційний успіх; `< 3` → відмова; інакше `IsPackageSent = true`.
    - `R2_OPEN_PACKAGE` (`Player2`, `{}`): вже відкрито → інформаційний успіх; `!IsPackageSent` → «Капсула ще не надійшла.»; інакше `IsPackageOpened = true` + нотатка.
    - `R2_UNLOCK_GARAGE` (`Player1`, `{ code }`): порожній код → «Введіть код.»; `!IsPackageOpened` → «Замок не реагує. Схоже, потрібен код із капсули.» (навіть якщо код 2027); `code.Trim() == "2027"` → `CurrentRoomIndex = 3`; інакше «Невірний код.».
+   - невідомий `actionType` (у грі його вже відсікає хаб, потрібно для прямих тестів): `ActionTypes.IsKnown(actionType)` → «Ця дія зараз недоступна.», інакше → «Невідома дія.».
 3. **Ініціалізація стану:** у `RoomManager.CreateRoom` (або конструкторі `GameRoom`) створюй `Room2 = GameRules.CreateRoom2State()`, щоб `GiftOrders`/`LetterArchive` завжди були заповнені.
 4. **`Program.cs`**: `builder.Services.AddSingleton<IPuzzleHandler, Room2PuzzleHandler>();`.
 5. **Тести** `Room2PuzzleHandlerTests.cs`: кожне з 3 замовлень (правильно/неправильно, зокрема переплутані бант і наліпка); 4-та спроба пакування; невідомі значення/типи; `SEND` при `0..2` і при `3`; повторний `SEND`; `OPEN` до `SEND` і після; нотатка додається один раз; `UNLOCK` до відкриття капсули з кодом `2027` (відмова, кімната не змінюється), після відкриття з `" 2027 "` (успіх, `CurrentRoomIndex == 3`), з невірним кодом; чужі ролі.

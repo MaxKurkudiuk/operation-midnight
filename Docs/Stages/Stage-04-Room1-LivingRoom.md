@@ -26,15 +26,18 @@
        PuzzleResult Handle(GameRoom room, PlayerRole role, string actionType, JsonElement payload);
    }
    ```
-2. **`Puzzles/ActionTypes.cs`** — константи для всіх дій із контракту (`R1_PRESS_GARLAND_COLOR`, `R1_RESET_GARLAND`, `R1_TUNE_RADIO`, `R1_SET_CLOCK`, а також `R2_*`, `R3_*`, які знадобляться на Етапах 5–6).
-3. **`Puzzles/Room1PuzzleHandler.cs`** (`RoomIndex => 1`) — чистий синхронний хендлер, без `IHubContext`/`await`:
+2. **`Puzzles/ActionTypes.cs`** — константи для всіх дій із контракту (`R1_*`, `R2_*`, `R3_*`) і набори для перевірки в хабі: `Room1Actions`, `Room2Actions`, `Room3Actions` (`IReadOnlySet<string>`), методи `IsKnown(string actionType)` (дія є в будь-якій кімнаті) та `IsActionOfRoom(int roomIndex, string actionType)`. Семантика з контракту §1: дія, відома в іншій кімнаті → «Ця дія зараз недоступна.», дія, невідома ніде → «Невідома дія.».
+3. **`Hubs/GameHub.cs`** — у `PerformAction` (під `lock (room.SyncLock)`, після перевірки статусу) додай перевірку `actionType`: `!ActionTypes.IsKnown(actionType)` → `Невідома дія.`; `!ActionTypes.IsActionOfRoom(room.CurrentRoomIndex, actionType)` → `Ця дія зараз недоступна.`; далі — пошук хендлера за `RoomIndex == room.CurrentRoomIndex` (якщо хендлера кімнати ще не зареєстровано — `Невідома дія.`) і виклик `Handle`. Snapshot і `StateUpdated` — без змін.
+4. **`Puzzles/Room1PuzzleHandler.cs`** (`RoomIndex => 1`) — чистий синхронний хендлер, без `IHubContext`/`await`:
    - payload десеріалізуй у приватні `record`-и (`PressGarlandColorRequest(string? Color)`, `TuneRadioRequest(JsonElement? Frequency)`, `SetClockRequest(JsonElement? Hour, JsonElement? Minute)`), будь-яка помилка розбору/типу → `{ false, "Некоректні дані дії." }`;
-   - реалізуй 4 дії строго за таблицями контракту: перевірка ролі (`"Ця дія недоступна для вашої ролі."`), валідація значень (білий список кольорів, `hour 0..23`, `minute 0..59`, частота 88.0..108.0), повторні дії над вирішеним кроком → `success: true` з інформаційним повідомленням без зміни стану, гейт годинника, нотатка через `room.AddSharedNote(...)`, перехід `room.CurrentRoomIndex = 2` без скидання стану кімнат.
-4. **`Program.cs`**: `builder.Services.AddSingleton<IPuzzleHandler, Room1PuzzleHandler>();` (DI вже передає `IEnumerable<IPuzzleHandler>` у хаб).
-5. **Тести** `backend/OperationMidnight.Api.Tests/Puzzles/Room1PuzzleHandlerTests.cs`:
+   - реалізуй 4 дії строго за таблицями контракту: перевірка ролі (`"Ця дія недоступна для вашої ролі."`), валідація значень (білий список кольорів, `hour 0..23`, `minute 0..59`, частота 88.0..108.0), повторні дії над вирішеним кроком → `success: true` з інформаційним повідомленням без зміни стану, гейт годинника, нотатка через `room.AddSharedNote(...)`, перехід `room.CurrentRoomIndex = 2` без скидання стану кімнат;
+   - `default`-гілка для невідомого `actionType` (у грі його вже відсікає хаб, потрібно для прямих тестів): `ActionTypes.IsKnown(actionType)` → `{ false, "Ця дія зараз недоступна." }`, інакше → `{ false, "Невідома дія." }`.
+5. **`Program.cs`**: `builder.Services.AddSingleton<IPuzzleHandler, Room1PuzzleHandler>();` (DI вже передає `IEnumerable<IPuzzleHandler>` у хаб).
+6. **Тести** `backend/OperationMidnight.Api.Tests/Puzzles/Room1PuzzleHandlerTests.cs`:
    - гірлянда: правильна послідовність → `isGarlandSolved`/`isDrawerOpen`; хибний 5-й колір → скидання й `sound: "error"`; невідомий колір; `R1_RESET_GARLAND`; прес на вирішеній гірлянді не змінює стан;
    - радіо: межа `104.5 ± 0.009` / `104.5 + 0.01`; значення поза 88..108; нотатка додається один раз; невідома роль;
-   - годинник: відмова без радіо; `03:45` окремо й у парі з `minute`; невірний час не змінює `currentRoomIndex`; некоректні типи/межі; перехід на `2`; поки `isRadioSolved == false`, `isClockSolved` лишається `false`.
+   - годинник: відмова без радіо; `03:45` окремо й у парі з `minute`; невірний час не змінює `currentRoomIndex`; некоректні типи/межі; перехід на `2`; поки `isRadioSolved == false`, `isClockSolved` лишається `false`;
+   - невідомий `actionType` → `Невідома дія.`; дія іншої кімнати (напр., `R2_SEND_TUBE`) → `Ця дія зараз недоступна.`.
 
 ### Крок 4.2: Хотспоти Кімнати 1 (`rooms.config.ts`)
 - **Player1:** `garland` (ялинка), `drawer` (шухляда каміна), `clock` (годинник).

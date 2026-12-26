@@ -43,6 +43,7 @@
      - обидва натиснули, `diff <= LaunchWindowSeconds` → `room.Status = GameStatus.Won`, `room.FinishedAtUtc = now`; `Caller = { true, "Синхронізація! Санчата злітають!", "victory" }`, `Partner = null`;
      - обидва натиснули, `diff > LaunchWindowSeconds` → обидва `LaunchAtUtc = null`; `Caller` і `Partner` = `{ false, "Розсинхронізація! Натисніть ПУСК одночасно.", "error" }`.
    - Жодних викликів хабу з хендлера: партнерський фідбек повертається через `PuzzleResult.Partner`, розсилку робить `GameHub` (Етап 1, крок 1.5).
+   - невідомий `actionType` (у грі його вже відсікає хаб, потрібно для прямих тестів): `ActionTypes.IsKnown(actionType)` → «Ця дія зараз недоступна.», інакше → «Невідома дія.».
 3. **`Program.cs`**: `builder.Services.AddSingleton<IPuzzleHandler, Room3PuzzleHandler>();`.
 4. **Тести** `Room3PuzzleHandlerTests.cs`:
    - **матриця всіх 16 комбінацій** тумблерів: рівно одна (`0,1,3`) дає `IsPowerBalanced == true` (70 °C / 230 V); стільки ж разів перевір перерахунок після вимкнення тумблера (скидання в `false`);

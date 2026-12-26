@@ -11,7 +11,7 @@
 2. **Контракт — джерело істини:** `Docs/ActionContract.md` описує хаб, події, DTO, дії, payload, тексти фідбеку й константи. Змінюєш дію/DTO — спочатку оновлюєш контракт, потім `GameHub`/хендлер і `src/app/core/models/*`.
 3. **Сувора типізація стану:** Не використовуй `Dictionary<string, object>` чи `dynamic` для стану гри. Використовуй типізовані класи `Room1State`, `Room2State`, `Room3State` на бекенді та дзеркальні TypeScript інтерфейси на фронтенді (camelCase у JSON). Payload дій десеріалізуй у типові `record`-и з валідацією полів.
 4. **Гейти (обов'язкові передумови):** сервер відхиляє дію, якщо передумову не виконано (див. `ActionContract.md`): годинник ← `isRadioSolved`; двері гаража ← `isPackageOpened`; координати ← `isPowerBalanced`; «ПУСК» ← `isPowerBalanced && isCoordinatesSolved`. Повторна дія над уже виконаним кроком повертає `success: true` з інформаційним повідомленням і не змінює стан.
-5. **Компактність файлів:** Тримай розмір одного файлу в межах 150–250 рядків. Розділяй логіку загадок по окремих класах (`Room1PuzzleHandler`, `Room2PuzzleHandler`, `Room3PuzzleHandler`). Хендлери чисті: змінюють `GameRoom` і повертають `PuzzleResult`, без `IHubContext` і без `await`.
+5. **Компактність файлів:** Тримай розмір одного файлу в межах 150–300 рядків. Розділяй логіку загадок по окремих класах (`Room1PuzzleHandler`, `Room2PuzzleHandler`, `Room3PuzzleHandler`). Хендлери чисті: змінюють `GameRoom` і повертають `PuzzleResult`, без `IHubContext` і без `await`.
 6. **Без зовнішніх ігрових рушіїв:** Ніякого Unity, Phaser чи PixiJS. Сцена верстається через HTML + Tailwind (`aspect-video` 16:9) із позиціонуванням клікабельних зон у відсотках (`%`). Фонові ілюстрації — рівно 16:9.
 
 ## 3. Конвенції коду

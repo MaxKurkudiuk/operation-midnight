@@ -42,7 +42,7 @@
 4. **Адаптивні координати (Responsive Hotspots):** клікабельні зони задаються у відсотках (`x`, `y`, `width`, `height` від 0 до 100) всередині контейнера 16:9 (ширина обмежується і шириною, і висотою: `width: min(100%, calc((100vh - 4rem) * 16 / 9))`). Фони — рівно 16:9, `object-cover` не обрізає.
 5. **Захист від розриву з'єднання (Reconnect):** при створенні/вході клієнт отримує `playerToken` (зберігається в `sessionStorage`). Автоперепідключення — нескінченні спроби з бекофом; на `onreconnected` клієнт **повторно** викликає `Reconnect(roomCode, playerToken)` (SignalR-групи втрачаються при розриві). Сервер позначає гравця офлайн лише якщо `ConnectionId` збігається.
 6. **Таймер:** `GameTimerWorker` раз на ~500 мс перевіряє `EndsAtUtc` і переводить кімнату в `Lost` (з `FinishedAtUtc`), раз на 5 хв чистить кімнати, старші за `Game:RoomTtlHours`. Щосекундних broadcast немає — клієнт рахує таймер локально. Після `Won`/`Lost` час заморожується: витрачений час = `elapsedSeconds`.
-7. **Ізоляція етапів:** кожен файл — до 150–250 рядків. Логіка загадок — у `Room1PuzzleHandler`, `Room2PuzzleHandler`, `Room3PuzzleHandler` (чисті синхронні хендлери). Константи й тексти — за `ActionContract.md`.
+7. **Ізоляція етапів:** кожен файл — до 150–300 рядків. Логіка загадок — у `Room1PuzzleHandler`, `Room2PuzzleHandler`, `Room3PuzzleHandler` (чисті синхронні хендлери). Константи й тексти — за `ActionContract.md`.
 8. **Конфіг і dev-інструменти:** `GameOptions` (`Game:RoundMinutes`, `Game:LaunchWindowSeconds`, `Game:RoomTtlHours`), dev-методи хабу `DevSetRoom`/`DevSetRemaining` лише в `Development`, режим `?debug=true` для калібрування хотспотів.
 9. **Тести:** обов'язковий xUnit-проєкт `backend/OperationMidnight.Api.Tests` (хендлери, `RoomManager`, проєкція стану).
 

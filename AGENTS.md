@@ -25,6 +25,9 @@
 - **Конфіг:** `GameOptions` (`Game:RoundMinutes = 30`, `Game:LaunchWindowSeconds = 3`, `Game:RoomTtlHours = 2`). Dev-методи хабу `DevSetRoom`/`DevSetRemaining` працюють лише в `Development`. Тексти повідомлень і константи (коди, частота, замовлення) — у `ActionContract.md` та `Puzzles/GameRules.cs`/`Room*PuzzleHandler.cs`.
 - **Тести:** логіка хендлерів, `RoomManager` і проєкція стану покриваються xUnit-проєктом `backend/OperationMidnight.Api.Tests`. Додав/змінив загадку — додай/онови тест.
 
+### Git
+- Розбивай зміни на коміти по **максимум 5–10 файлів** в одному. Якщо файлів більше — діли на кілька логічних комітів (скафолдинг → моделі → сервіси → хаб → тести), а не роби один великий.
+
 ### Frontend (Angular 21)
 - Тільки Standalone-компоненти з `changeDetection: ChangeDetectionStrategy.OnPush`.
 - Стан зберігається у `signal()` та `computed()`. Не використовуй RxJS `BehaviorSubject` там, де достатньо сигналів.

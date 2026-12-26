@@ -3,6 +3,7 @@ import { PlayerRole } from './core/models/game.models';
 import { GameHubService } from './core/services/game-hub.service';
 import { formatMMSS } from './core/utils/time';
 import { HudBarComponent } from './features/game/components/hud-bar/hud-bar.component';
+import { RoomStageComponent } from './features/game/components/room-stage/room-stage.component';
 import { LobbyComponent } from './features/lobby/lobby.component';
 
 /** Позначки ролей для ігрового екрана (крок 2.5). */
@@ -17,7 +18,7 @@ const ROLE_LABELS: Record<PlayerRole, string> = {
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LobbyComponent, HudBarComponent],
+  imports: [LobbyComponent, HudBarComponent, RoomStageComponent],
 })
 export class App {
   protected readonly hub = inject(GameHubService);

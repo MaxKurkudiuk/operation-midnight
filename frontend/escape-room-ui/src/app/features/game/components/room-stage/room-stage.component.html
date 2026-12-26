@@ -1,0 +1,78 @@
+<!-- 2D-сцена (крок 3.3). Обгортка з шириною сцени: формула з плану
+     min(100%, (100vh − 4rem)·16/9), де 4rem ≈ висота HUD; підкреслення в
+     довільних значеннях Tailwind перетворюються на пробіли — інакше
+     calc(100vh-4rem) некоректний CSS. Рядок підписів вирівнюється по сцені. -->
+<div class="mx-auto w-[min(100%,calc((100vh_-_4rem)*16/9))]">
+  <!-- Контейнер сцени: рівно 16:9; НЕ поєднувати aspect-video з max-h-* — ламається співвідношення. -->
+  <div class="relative aspect-video overflow-hidden rounded-xl border border-night-700 shadow-2xl">
+    <!-- Фон на весь контейнер: рівно 16:9 — object-cover нічого не обрізає, і %-координати
+         хотспотів збігаються з картинкою. -->
+    @if (background(); as src) {
+      <img
+        [src]="src"
+        alt=""
+        draggable="false"
+        class="pointer-events-none h-full w-full select-none object-cover"
+      />
+    }
+
+    <!-- Хотспоти: прозорі кнопки з %-координатами. Hover/focus-visible — золотий ring
+         (GOLD, не amber); клік лише емітить (selectHotspot) — обробка модалок частина D. -->
+    @for (spot of hotspots(); track spot.id) {
+      <button
+        type="button"
+        [style.left.%]="spot.x"
+        [style.top.%]="spot.y"
+        [style.width.%]="spot.width"
+        [style.height.%]="spot.height"
+        [attr.aria-label]="spot.label"
+        class="absolute cursor-pointer hover:bg-gold-400/15 hover:ring-2 hover:ring-gold-400/80 focus-visible:bg-gold-400/15 focus-visible:ring-2 focus-visible:ring-gold-400/80 focus:outline-none"
+        [class.border-2]="isDebug"
+        [class.border-berry-400]="isDebug"
+        (click)="selectHotspot.emit(spot)"
+        (mouseenter)="setActiveLabel(spot.label)"
+        (mouseleave)="setActiveLabel(null)"
+        (focus)="setActiveLabel(spot.label)"
+        (blur)="setActiveLabel(null)"
+      >
+        <!-- Режим калібрування ?debug=true: id зони та x/y/width/height у % поруч. -->
+        @if (isDebug) {
+          <span
+            class="pointer-events-none absolute top-0 left-0 rounded-br bg-night-950/85 px-1 text-[10px] leading-tight whitespace-nowrap text-berry-400"
+          >
+            {{ spot.id }} · x:{{ spot.x }} y:{{ spot.y }} w:{{ spot.width }} h:{{ spot.height }}
+          </span>
+        }
+        <!-- Вирішена зона: маленька pine-галочка в куті (на сніжній плашці —
+             для контрасту з темним фоном сцени). -->
+        @if (isSolved(spot.id)) {
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-snow-100/90 shadow"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-3 w-3 text-pine-700"
+            >
+              <path d="M4 12.5 9.5 18 20 6.5" />
+            </svg>
+          </span>
+        }
+      </button>
+    }
+  </div>
+
+  <!-- Фіксований рядок підписів ПІД сценою (не біля курсора — працює на touch
+       і не перекриває модалки). -->
+  <p
+    class="mt-2 h-8 truncate rounded-lg bg-night-800/60 px-3 text-center text-sm leading-8 text-snow-300"
+    aria-live="polite"
+  >
+    {{ activeLabel() ?? defaultHint }}
+  </p>
+</div>

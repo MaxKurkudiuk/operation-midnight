@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { PlayerRole } from './core/models/game.models';
 import { GameHubService } from './core/services/game-hub.service';
+import { formatMMSS } from './core/utils/time';
+import { HudBarComponent } from './features/game/components/hud-bar/hud-bar.component';
 import { LobbyComponent } from './features/lobby/lobby.component';
 
 /** Позначки ролей для ігрового екрана (крок 2.5). */
@@ -15,7 +17,7 @@ const ROLE_LABELS: Record<PlayerRole, string> = {
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LobbyComponent],
+  imports: [LobbyComponent, HudBarComponent],
 })
 export class App {
   protected readonly hub = inject(GameHubService);
@@ -62,11 +64,4 @@ export class App {
     // Відновлення сесії після F5: start() + Reconnect, якщо сесія є в sessionStorage.
     void this.hub.tryRestoreSession();
   }
-}
-
-/** Форматування MM:SS — таймер ігрового екрана (крок 2.5). */
-function formatMMSS(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }

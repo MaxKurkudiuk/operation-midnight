@@ -1,5 +1,7 @@
 <!-- Рендеринг Етапу 2 (крок 2.5): Лобі ↔ ігровий екран через @if; маршрутизації немає. -->
 @if (hub.isInGame()) {
+  <!-- temporary — прибирається у частині D (замінює GameContainer) -->
+  <app-hud-bar />
   <main
     class="flex min-h-screen flex-col items-center justify-center gap-6 bg-night-900 px-4 py-10 text-snow-100"
   >

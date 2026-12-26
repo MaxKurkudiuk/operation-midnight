@@ -1,0 +1,95 @@
+<!-- Верхня панель HUD (крок 3.2): кімната/роль, таймер, партнер, нотатки, вихід. -->
+<header
+  class="flex h-14 shrink-0 items-center gap-3 border-b border-night-700 bg-night-800 px-4 text-snow-100"
+>
+  <!-- Зліва: назва кімнати + бейдж ролі -->
+  <div class="flex min-w-0 items-center gap-2">
+    <h1 class="truncate text-sm font-semibold text-gold-300" [title]="roomTitle()">
+      {{ roomTitle() }}
+    </h1>
+    <span
+      class="shrink-0 rounded-full bg-night-900 px-2 py-0.5 text-xs font-medium text-snow-300"
+    >
+      {{ roleLabel() }}
+    </span>
+  </div>
+
+  <!-- По центру: локальний таймер MM:SS (< 300 с — червоний із пульсацією) -->
+  <div class="flex flex-1 items-center justify-center">
+    <p
+      class="font-mono text-xl font-bold tracking-wider"
+      [class]="timeClasses()"
+      aria-label="Залишок часу"
+    >
+      {{ timeLabel() }}
+    </p>
+  </div>
+
+  <!-- Справа: партнер, нотатки, вихід -->
+  <div class="flex shrink-0 items-center gap-2">
+    @if (hub.isPartnerOnline()) {
+      <span class="flex items-center gap-1.5 text-xs text-snow-300">
+        <span class="h-2 w-2 rounded-full bg-pine-500" aria-hidden="true"></span>
+        {{ partnerName() }}
+      </span>
+    } @else {
+      <span
+        class="rounded-full bg-berry-600/20 px-2 py-0.5 text-xs font-medium text-berry-400"
+      >
+        Партнер відключився
+      </span>
+    }
+
+    <button
+      type="button"
+      (click)="toggleNotes()"
+      [attr.aria-expanded]="notesOpen()"
+      class="rounded-lg border border-night-700 px-2.5 py-1 text-xs font-medium text-snow-300 transition-colors hover:border-gold-500/60 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+    >
+      Спільні нотатки
+    </button>
+    <button
+      type="button"
+      (click)="exitWithConfirm()"
+      class="rounded-lg border border-night-700 px-2.5 py-1 text-xs font-medium text-snow-300 transition-colors hover:border-berry-500/60 hover:text-berry-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-berry-400"
+    >
+      Вийти
+    </button>
+  </div>
+</header>
+
+<!-- Виїзна панель спільних нотаток (roomState().sharedNotes) -->
+@if (notesOpen()) {
+  <div
+    class="fixed inset-0 z-40 bg-night-950/60 backdrop-blur-sm"
+    (click)="toggleNotes()"
+    aria-hidden="true"
+  ></div>
+  <aside
+    class="fixed top-14 right-0 bottom-0 z-50 flex w-72 max-w-full flex-col border-l border-night-700 bg-night-800 p-4 shadow-2xl"
+    aria-label="Спільні нотатки"
+  >
+    <div class="flex items-center justify-between gap-2 border-b border-night-700 pb-2">
+      <h2 class="text-sm font-semibold text-gold-300">Спільні нотатки</h2>
+      <button
+        type="button"
+        (click)="toggleNotes()"
+        aria-label="Закрити панель нотаток"
+        class="rounded-lg px-2 py-0.5 text-snow-300 transition-colors hover:bg-night-700 hover:text-snow-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+      >
+        ✕
+      </button>
+    </div>
+    @if (sharedNotes().length === 0) {
+      <p class="mt-3 text-sm text-snow-500">Поки що нотаток немає</p>
+    } @else {
+      <ul class="mt-3 flex-1 space-y-2 overflow-y-auto">
+        @for (note of sharedNotes(); track note) {
+          <li class="rounded-lg bg-night-900 px-3 py-2 text-sm text-snow-100">
+            {{ note }}
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+}

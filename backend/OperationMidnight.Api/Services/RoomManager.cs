@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using OperationMidnight.Api.Models;
+using OperationMidnight.Api.Puzzles;
 
 namespace OperationMidnight.Api.Services;
 
@@ -43,6 +44,7 @@ public class RoomManager(IOptions<GameOptions> options) : IRoomManager
                 CreatedAtUtc = now,
                 RoundMinutes = _options.RoundMinutes,
                 Player1 = player,
+                Room2 = GameRules.CreateRoom2State(),
             };
 
             if (_rooms.TryAdd(room.RoomCode, room))

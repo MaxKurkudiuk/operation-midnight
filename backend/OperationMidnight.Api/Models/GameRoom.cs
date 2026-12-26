@@ -38,7 +38,11 @@ public class GameRoom
     public PlayerInfo? Player2 { get; set; }
 
     public Room1State Room1 { get; } = new();
-    public Room2State Room2 { get; } = new();
+
+    /// <summary>Наповнює <c>RoomManager.CreateRoom</c> (копії даних <c>GameRules</c>);
+    /// дефолт <c>new()</c> — для прямих тестових конструкцій.</summary>
+    public Room2State Room2 { get; set; } = new();
+
     public Room3State Room3 { get; } = new();
 
     public List<string> SharedNotes { get; } = [];

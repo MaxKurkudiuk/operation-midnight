@@ -1,9 +1,10 @@
+using OperationMidnight.Api.Models;
+
 namespace OperationMidnight.Api.Puzzles;
 
 /// <summary>
-/// Ігрові константи кімнат (ActionContract.md §6). Наразі — лише Кімната 1;
-/// Етапи 5–6 розширюють файл константами Кімнат 2–3 (замовлення конвеєра,
-/// каталог листів, ефекти тумблерів).
+/// Ігрові константи кімнат (ActionContract.md §6). Наразі — Кімнати 1–2;
+/// Етап 6 розширює файл константами Кімнати 3 (ефекти тумблерів, координати).
 /// </summary>
 public static class GameRules
 {
@@ -33,4 +34,51 @@ public static class GameRules
 
     /// <summary>Нотатка, яку сервер додає після влучення в 104.5 FM (§6).</summary>
     public const string RadioSolvedNote = "Радіо 104.5 FM: куранти пробили 03:45";
+
+    // --- Кімната 2 — Майстерня іграшок ---
+
+    /// <summary>Код від дверей гаража (§6, <c>R2_UNLOCK_GARAGE</c>).</summary>
+    public const string GarageCode = "2027";
+
+    /// <summary>Нотатка, яку сервер додає після відкриття капсули (§6).</summary>
+    public const string GarageCodeNote = "Перфокарта з капсули: код від гаража 2027";
+
+    /// <summary>Білий список бантів (§4/§6, payload <c>ribbonColor</c>).</summary>
+    public static readonly IReadOnlySet<string> AllowedRibbons =
+        new HashSet<string>(StringComparer.Ordinal) { "Red", "Gold", "Green" };
+
+    /// <summary>Білий список наліпок (§4/§6, payload <c>stickerType</c>).</summary>
+    public static readonly IReadOnlySet<string> AllowedStickers =
+        new HashSet<string>(StringComparer.Ordinal) { "Snowflake", "Star", "Tree" };
+
+    /// <summary>Замовлення конвеєра — вони ж правильні відповіді пакування (§6).</summary>
+    public static readonly IReadOnlyList<GiftOrder> GiftOrders =
+    [
+        new("Оленка", 1.2, "Red", "Snowflake"),
+        new("Максим", 3.5, "Gold", "Star"),
+        new("Софійка", 0.8, "Green", "Tree"),
+    ];
+
+    /// <summary>Каталог листів для пошуку Гравцем 2: 3 реальні дитини + 5 додаткових (§6).</summary>
+    public static readonly IReadOnlyList<LetterEntry> LetterArchive =
+    [
+        new("Оленка", "Red", "Snowflake"),
+        new("Максим", "Gold", "Star"),
+        new("Софійка", "Green", "Tree"),
+        new("Богдан", "Gold", "Snowflake"),
+        new("Даринка", "Red", "Star"),
+        new("Ілля", "Green", "Snowflake"),
+        new("Марта", "Green", "Star"),
+        new("Тарас", "Red", "Tree"),
+    ];
+
+    /// <summary>
+    /// Створює стан Кімнати 2: кожна кімната отримує власні копії списків
+    /// замовлень і каталога (мутація стану кімнати не чіпає константи).
+    /// </summary>
+    public static Room2State CreateRoom2State() => new()
+    {
+        GiftOrders = [.. GiftOrders],
+        LetterArchive = [.. LetterArchive],
+    };
 }

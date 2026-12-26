@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using OperationMidnight.Api.Models;
+using OperationMidnight.Api.Puzzles;
 using OperationMidnight.Api.Services;
 
 namespace OperationMidnight.Api.Tests;
@@ -146,6 +147,26 @@ public class RoomStateProjectorTests
         Assert.Single(dto.Room2.LetterArchive);
         Assert.Equal(new[] { true, false, false, false }, dto.Room3.GeneratorSwitches);
         Assert.NotSame(room.Room3.GeneratorSwitches, dto.Room3.GeneratorSwitches);
+    }
+
+    [Fact]
+    public void Dto_Room2ListsAreCopies_MutatingDtoDoesNotAffectRoom()
+    {
+        var room = CreateRoom(GameStatus.InProgress);
+        room.Room2 = GameRules.CreateRoom2State();
+
+        var dto = RoomStateProjector.ToDto(room, ReferenceUtc);
+
+        Assert.Equal(3, dto.Room2.GiftOrders.Count);
+        Assert.Equal(8, dto.Room2.LetterArchive.Count);
+        Assert.NotSame(room.Room2.GiftOrders, dto.Room2.GiftOrders);
+        Assert.NotSame(room.Room2.LetterArchive, dto.Room2.LetterArchive);
+
+        dto.Room2.GiftOrders.Add(new GiftOrder("Хтось", 1.0, "Red", "Star"));
+        dto.Room2.LetterArchive.Add(new LetterEntry("Хтось", "Red", "Star"));
+
+        Assert.Equal(GameRules.GiftOrders, room.Room2.GiftOrders);
+        Assert.Equal(GameRules.LetterArchive, room.Room2.LetterArchive);
     }
 
     [Fact]

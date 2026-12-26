@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using OperationMidnight.Api.Models;
+using OperationMidnight.Api.Puzzles;
 using OperationMidnight.Api.Services;
 
 namespace OperationMidnight.Api.Tests;
@@ -51,6 +52,42 @@ public class RoomManagerTests
         Assert.Null(room.Player2);
         Assert.Equal(GameStatus.WaitingForPlayers, room.Status);
         Assert.Equal(1, room.CurrentRoomIndex);
+    }
+
+    [Fact]
+    public void CreateRoom_InitializesRoom2DataFromGameRules()
+    {
+        var manager = CreateManager();
+
+        var result = manager.CreateRoom("Створювач", "c1");
+
+        Assert.True(manager.TryGetRoom(result.RoomCode!, out var room));
+        Assert.Equal(3, room.Room2.GiftOrders.Count);
+        Assert.Equal(8, room.Room2.LetterArchive.Count);
+        Assert.Equal(GameRules.GiftOrders, room.Room2.GiftOrders);
+        Assert.Equal(GameRules.LetterArchive, room.Room2.LetterArchive);
+    }
+
+    [Fact]
+    public void CreateRoom_Room2ListsArePerRoomCopies()
+    {
+        var manager = CreateManager();
+        var first = manager.CreateRoom("Створювач", "c1");
+        var second = manager.CreateRoom("Другий", "c2");
+
+        Assert.True(manager.TryGetRoom(first.RoomCode!, out var room1));
+        Assert.True(manager.TryGetRoom(second.RoomCode!, out var room2));
+
+        Assert.NotSame(room1.Room2.GiftOrders, room2.Room2.GiftOrders);
+        Assert.NotSame(room1.Room2.LetterArchive, room2.Room2.LetterArchive);
+
+        room1.Room2.GiftOrders.Add(new GiftOrder("Хтось", 1.0, "Red", "Star"));
+        room1.Room2.LetterArchive.Add(new LetterEntry("Хтось", "Red", "Star"));
+
+        Assert.Equal(3, room2.Room2.GiftOrders.Count);
+        Assert.Equal(8, room2.Room2.LetterArchive.Count);
+        Assert.Equal(3, GameRules.GiftOrders.Count);
+        Assert.Equal(8, GameRules.LetterArchive.Count);
     }
 
     [Theory]

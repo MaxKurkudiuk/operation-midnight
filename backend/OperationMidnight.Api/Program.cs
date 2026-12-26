@@ -34,7 +34,8 @@ builder.Services.AddHostedService<GameTimerWorker>();
 
 // Хендлери загадок реєструються як singleton'и (DI колекція передається в GameHub).
 builder.Services.AddSingleton<IPuzzleHandler, Room1PuzzleHandler>();
-// Етапи 5–6 додадуть Room2PuzzleHandler і Room3PuzzleHandler.
+builder.Services.AddSingleton<IPuzzleHandler, Room2PuzzleHandler>();
+// Етап 6 додасть Room3PuzzleHandler.
 
 var app = builder.Build();
 

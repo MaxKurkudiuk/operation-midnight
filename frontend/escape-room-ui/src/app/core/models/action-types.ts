@@ -1,10 +1,7 @@
 /**
- * Назви дій PerformAction — дзеркало Docs/ActionContract.md §5.
- *
- * УВАГА: бекенд `Puzzles/ActionTypes.cs` ще НЕ існує (з'явиться на Етапі 4) —
- * зараз єдине джерело назв це контракт §5. Етап 4 звірить символ у символ
- * (AGENTS.md: «Назви дій — з src/app/core/models/action-types.ts»,
- *  ActionContract §7: мають збігатися з Puzzles/ActionTypes.cs).
+ * Назви дій PerformAction — дзеркало Docs/ActionContract.md §5 та бекенд-реєстру
+ * Puzzles/ActionTypes.cs. Звірку виконано на Етапі 4 (частину A) символ у символ:
+ * усі 11 імен збігаються (контракт §7, AGENTS.md).
  *
  * Рядкові літерали дій у компонентах заборонені — тільки цей об'єкт.
  */

@@ -92,21 +92,33 @@ public class GameHub(
             }
             else
             {
-                // Хендлер обирається за RoomIndex == CurrentRoomIndex; якщо для
-                // кімнати хендлера ще немає — «Невідома дія.». Точна перевірка
-                // actionType через реєстр ActionTypes з'явиться на Етапі 4
-                // (Stage-04); payload валідує сам хендлер (контракт §1, §5).
-                var handler = puzzleHandlers.FirstOrDefault(h => h.RoomIndex == room.CurrentRoomIndex);
-
-                if (handler is null)
+                // Перевірка actionType (контракт §1.2): невідома ніде →
+                // «Невідома дія.»; відома, але іншої кімнати → «Ця дія зараз
+                // недоступна.»; payload валідує сам хендлер (§5).
+                if (!ActionTypes.IsKnown(actionType))
                 {
                     callerFeedback = Fail("Невідома дія.");
                 }
+                else if (!ActionTypes.IsActionOfRoom(room.CurrentRoomIndex, actionType))
+                {
+                    callerFeedback = Fail("Ця дія зараз недоступна.");
+                }
                 else
                 {
-                    var result = handler.Handle(room, role, actionType, payload);
-                    callerFeedback = result.Caller;
-                    partnerFeedback = result.Partner;
+                    // Хендлер обирається за RoomIndex == CurrentRoomIndex; якщо для
+                    // кімнати хендлера ще немає — «Невідома дія.».
+                    var handler = puzzleHandlers.FirstOrDefault(h => h.RoomIndex == room.CurrentRoomIndex);
+
+                    if (handler is null)
+                    {
+                        callerFeedback = Fail("Невідома дія.");
+                    }
+                    else
+                    {
+                        var result = handler.Handle(room, role, actionType, payload);
+                        callerFeedback = result.Caller;
+                        partnerFeedback = result.Partner;
+                    }
                 }
 
                 snapshot = RoomStateProjector.ToDto(room, DateTime.UtcNow);

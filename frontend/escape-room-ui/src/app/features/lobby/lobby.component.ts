@@ -85,6 +85,8 @@ export class LobbyComponent implements OnDestroy {
 
   protected selectTab(tab: LobbyTab): void {
     this.tab.set(tab);
+    // Контекст вкладки змінився — застарілий банер серверної помилки прибираємо.
+    this.hub.clearError();
   }
 
   protected onNameInput(event: Event): void {

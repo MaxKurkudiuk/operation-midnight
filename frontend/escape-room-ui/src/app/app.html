@@ -1,13 +1,25 @@
-<!-- Тимчасова заглушка (Етап 2A): Лобі з'явиться у частині C, ігровий екран — у частині B. -->
-<main class="flex min-h-screen flex-col items-center justify-center gap-6 bg-night-900 px-4 text-snow-100">
+<!-- temporary — замінюється у частині C (Лобі + ігровий екран + оверлей перепідключення). -->
+<main class="flex min-h-screen flex-col items-center justify-center gap-8 bg-night-900 px-4 text-snow-100">
   <h1 class="text-center text-4xl font-bold tracking-wide text-gold-400">Операція: Північ</h1>
-  <p class="max-w-xl text-center text-snow-300">
-    Фундамент фронтенду встановлено: Angular 21 + Tailwind CSS v4 + проксі до SignalR-хаба.
-    Лобі та ігровий екран з'являться в частинах B і C Етапу 2.
-  </p>
-  <div class="flex flex-wrap items-center justify-center gap-3">
-    <span class="rounded-lg bg-pine-700 px-4 py-2 text-sm">Хаб: /hubs/game</span>
-    <span class="rounded-lg bg-night-700 px-4 py-2 text-sm">Раунд: 30 хвилин</span>
-    <span class="rounded-lg bg-berry-600 px-4 py-2 text-sm">2 гравці</span>
-  </div>
+
+  <section
+    class="w-full max-w-md space-y-4 rounded-2xl border border-night-700 bg-night-800 p-6"
+    aria-label="Стан підключення"
+  >
+    <p class="flex items-center justify-between gap-4">
+      <span class="text-snow-500">Стан з'єднання</span>
+      <span class="font-semibold text-gold-300">{{ hub.connectionState() }}</span>
+    </p>
+    <p class="flex items-center justify-between gap-4">
+      <span class="text-snow-500">Кімната</span>
+      <span class="font-semibold">{{ hub.roomState()?.roomCode ?? '—' }}</span>
+    </p>
+    <p class="flex items-center justify-between gap-4">
+      <span class="text-snow-500">Залишок часу</span>
+      <span class="font-mono text-2xl font-bold text-gold-400">{{ timeLabel() }}</span>
+    </p>
+    @if (hub.lastFeedback(); as fb) {
+      <p class="rounded-lg bg-pine-800 px-4 py-2 text-sm text-snow-100" role="status">{{ fb.message }}</p>
+    }
+  </section>
 </main>

@@ -11,7 +11,10 @@ const STEP = 0.5;
  * Модалка «Ретро-радіо» (Гравець 2, Етап 4D): кнопки «−0.5» / «+0.5» у
  * діапазоні 88.0..108.0 (на межах вимкнено), відображення поточної
  * radioFrequency («xx.x FM», toFixed(1)); при isRadioSolved — розшифроване
- * повідомлення «Куранти пробили 03:45». Дія R1_TUNE_RADIO { frequency }:
+ * повідомлення «Куранти пробили 03:45». Гейт isDrawerOpen (контракт §5):
+ * до відкритої шухляди — підказка «Спочатку знайдіть частоту в шухляді
+ * каміна» (кнопки лишаються активними — сервер відхилить канонічним текстом
+ * → тост, як у годинника). Дія R1_TUNE_RADIO { frequency }:
  * цільова частота = поточна ІЗ СТАНУ ± 0.5, округлена до 0.1 (безпека
  * плаваючої коми). Дані — лише з hub.roomState(). Фокус-пастка — у
  * PuzzleModalWrapper (своїх пасток тут НЕ створюємо).
@@ -31,6 +34,9 @@ export class RadioModalComponent {
 
   /** Частота 104.5 знайдена: показуємо розшифроване повідомлення. */
   protected readonly isSolved = computed(() => this.room1()?.isRadioSolved ?? false);
+
+  /** Шухляда відчинена: серверний гейт R1_TUNE_RADIO (контракт §5, isDrawerOpen). */
+  protected readonly isDrawerOpen = computed(() => this.room1()?.isDrawerOpen ?? false);
 
   /** На межах діапазону кнопка вимкнена (частота кратна 0.5 — точна в double). */
   protected readonly canDecrease = computed(() => this.frequency() > MIN_FREQUENCY);

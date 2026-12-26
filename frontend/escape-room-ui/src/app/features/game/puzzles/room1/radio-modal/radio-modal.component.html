@@ -1,10 +1,18 @@
 <!-- Частоту продиктовує партнер із записки в шухляді (P1); при вирішені —
-     розшифроване повідомлення замість підказки. -->
+     розшифроване повідомлення замість підказки. До відкритої шухляди —
+     підказка про гейт isDrawerOpen (контракт §5): сервер відхилить tuning
+     канонічним текстом «Спочатку знайдіть частоту в шухляді каміна.». -->
 @if (isSolved()) {
   <p
     class="rounded-lg border border-pine-500/60 bg-pine-800 px-3 py-2 text-center text-sm font-semibold text-snow-100"
   >
     Куранти пробили 03:45
+  </p>
+} @else if (!isDrawerOpen()) {
+  <p
+    class="rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-2 text-center text-sm text-gold-300"
+  >
+    Спочатку знайдіть частоту в шухляді каміна
   </p>
 } @else {
   <p class="text-sm text-snow-300">

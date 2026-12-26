@@ -10,8 +10,8 @@ namespace OperationMidnight.Api.Hubs;
 /// <remarks>
 /// Залежності: <see cref="IRoomManager"/>, колекція <see cref="IPuzzleHandler"/>,
 /// <see cref="IHostEnvironment"/> (dev-методи). <c>IOptions&lt;GameOptions&gt;</c>
-/// у хабі не потрібен на Етапі 1 (CS9113 забороняє невикористані параметри) —
-/// конфіг гри читають <see cref="RoomManager"/> та хендлери кімнат.
+/// хабові не потрібен: опції читають <see cref="RoomManager"/> та хендлери кімнат.
+/// Тексти та ефекти dev-методів — за ActionContract.md §2 («Dev-методи»).
 /// </remarks>
 public class GameHub(
     IRoomManager manager,
@@ -92,8 +92,10 @@ public class GameHub(
             }
             else
             {
-                // Хендлер обирається за номером поточної кімнати; валідацію actionType
-                // і payload виконує сам хендлер (ActionContract.md §1, §5).
+                // Хендлер обирається за RoomIndex == CurrentRoomIndex; якщо для
+                // кімнати хендлера ще немає — «Невідома дія.». Точна перевірка
+                // actionType через реєстр ActionTypes з'явиться на Етапі 4
+                // (Stage-04); payload валідує сам хендлер (контракт §1, §5).
                 var handler = puzzleHandlers.FirstOrDefault(h => h.RoomIndex == room.CurrentRoomIndex);
 
                 if (handler is null)

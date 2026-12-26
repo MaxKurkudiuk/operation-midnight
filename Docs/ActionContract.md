@@ -161,7 +161,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `R1_PRESS_GARLAND_COLOR` | P1 | `{ "color": "Red" \| "Blue" \| "Yellow" \| "Green" }` | `!isGarlandSolved` | Додає колір у `garlandSequence`. На 5-му кліку: збіг із `["Red","Blue","Yellow","Green","Red"]` → `isGarlandSolved = true`, `isDrawerOpen = true`; інакше `garlandSequence` очищається |
 | `R1_RESET_GARLAND` | P1 | `{}` | `!isGarlandSolved` | Очищає `garlandSequence` |
-| `R1_TUNE_RADIO` | P2 | `{ "frequency": number }` (88.0..108.0) | — | Оновлює `radioFrequency`; якщо `abs(frequency − 104.5) < 0.01` → `isRadioSolved = true`, додає нотатку `"Радіо 104.5 FM: куранти пробили 03:45"` (якщо її ще немає) |
+| `R1_TUNE_RADIO` | P2 | `{ "frequency": number }` (88.0..108.0) | `isDrawerOpen` | Оновлює `radioFrequency`; якщо `abs(frequency − 104.5) < 0.01` → `isRadioSolved = true`, додає нотатку `"Радіо 104.5 FM: куранти пробили 03:45"` (якщо її ще немає) |
 | `R1_SET_CLOCK` | P1 | `{ "hour": int 0..23, "minute": int 0..59 }` | `isRadioSolved` | Оновлює `clockTime = "HH:mm"`; якщо `hour == 3 && minute == 45` → `isClockSolved = true`, `currentRoomIndex = 2` |
 
 **Фідбек (ініціатору):**
@@ -176,6 +176,7 @@
 | `R1_RESET_GARLAND` | `isGarlandSolved` уже true | true | `Гірлянду вже запалено.` | null |
 | | скинуто | true | `Послідовність скинуто.` | `"click"` |
 | `R1_TUNE_RADIO` | частота поза 88..108 / не число | false | `Некоректні дані дії.` | null |
+| | `!isDrawerOpen` (гейт: частоту продиктовує записка в шухляді) | false | `Спочатку знайдіть частоту в шухляді каміна.` | null |
 | | `isRadioSolved` уже true | true | `Куранти пробили 03:45.` | null |
 | | влучення в 104.5 | true | `Частота 104.5 FM! Куранти пробили 03:45.` | `"success"` |
 | | інша частота | false | `Лише шум ефіру…` | null |

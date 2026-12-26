@@ -2,14 +2,16 @@ using OperationMidnight.Api.Models;
 
 namespace OperationMidnight.Api.Tests.Puzzles;
 
-/// <summary>Радіо (<c>R1_TUNE_RADIO</c>, ActionContract.md §5): межа влучення,
-/// діапазон 88.0..108.0, нотатка без дублікатів, роль P2.</summary>
+/// <summary>Радіо (<c>R1_TUNE_RADIO</c>, ActionContract.md §5): гейт
+/// <c>isDrawerOpen</c>, межа влучення, діапазон 88.0..108.0, нотатка без
+/// дублікатів, роль P2. Гейт перевіряється ПІСЛЯ payload/діапазону, тому
+/// тести невалідного payload і хибної ролі лишаються на <c>NewRoom()</c>.</summary>
 public partial class Room1PuzzleHandlerTests
 {
     [Fact]
     public void TuneRadio_ExactTarget_SolvesAndAddsNote()
     {
-        var room = NewRoom();
+        var room = RoomWithSolvedGarland();
 
         var result = Act(room, Tune, PlayerRole.Player2, "{\"frequency\":104.5}");
 
@@ -24,7 +26,7 @@ public partial class Room1PuzzleHandlerTests
     [Fact]
     public void TuneRadio_JustInsideTolerance_Hits()
     {
-        var room = NewRoom();
+        var room = RoomWithSolvedGarland();
 
         var result = Act(room, Tune, PlayerRole.Player2, "{\"frequency\":104.509}");
 
@@ -37,7 +39,7 @@ public partial class Room1PuzzleHandlerTests
     [Fact]
     public void TuneRadio_AtToleranceEdge_MissesAndUpdatesFrequency()
     {
-        var room = NewRoom();
+        var room = RoomWithSolvedGarland();
 
         var result = Act(room, Tune, PlayerRole.Player2, "{\"frequency\":104.51}");
 
@@ -74,7 +76,7 @@ public partial class Room1PuzzleHandlerTests
     [InlineData("{\"frequency\":108.0}")]
     public void TuneRadio_RangeBoundsAreInclusive(string payloadJson)
     {
-        var room = NewRoom();
+        var room = RoomWithSolvedGarland();
 
         var result = Act(room, Tune, PlayerRole.Player2, payloadJson);
 
@@ -85,7 +87,7 @@ public partial class Room1PuzzleHandlerTests
     [Fact]
     public void TuneRadio_AfterSolved_InfoWithoutDuplicateNote()
     {
-        var room = NewRoom();
+        var room = RoomWithSolvedGarland();
         Act(room, Tune, PlayerRole.Player2, "{\"frequency\":104.5}");
 
         var repeat = Act(room, Tune, PlayerRole.Player2, "{\"frequency\":104.5}");
@@ -115,5 +117,36 @@ public partial class Room1PuzzleHandlerTests
         Assert.Equal(88.0, room.Room1.RadioFrequency);
         Assert.False(room.Room1.IsRadioSolved);
         Assert.Empty(room.SharedNotes);
+    }
+
+    [Fact]
+    public void TuneRadio_DrawerClosed_GateRejects()
+    {
+        // Гейт isDrawerOpen (§5): без відкритої шухляди навіть вірну частоту
+        // відхилено канонічним текстом; стан не змінюється.
+        var room = NewRoom();
+
+        var result = Act(room, Tune, PlayerRole.Player2, "{\"frequency\":104.5}");
+
+        Assert.False(result.Caller.Success);
+        Assert.Equal(RadioGate, result.Caller.Message);
+        Assert.Null(result.Caller.Sound);
+        Assert.Equal(88.0, room.Room1.RadioFrequency);
+        Assert.False(room.Room1.IsRadioSolved);
+        Assert.Empty(room.SharedNotes);
+    }
+
+    [Fact]
+    public void TuneRadio_GateOnly_BlocksMissToo()
+    {
+        // Гейт передує перевірці влучення: хибна частота теж відхиляється
+        // текстом гейта (не «Лише шум ефіру…»); RadioFrequency не оновлюється.
+        var room = NewRoom();
+
+        var result = Act(room, Tune, PlayerRole.Player2, "{\"frequency\":90.0}");
+
+        Assert.False(result.Caller.Success);
+        Assert.Equal(RadioGate, result.Caller.Message);
+        Assert.Equal(88.0, room.Room1.RadioFrequency);
     }
 }

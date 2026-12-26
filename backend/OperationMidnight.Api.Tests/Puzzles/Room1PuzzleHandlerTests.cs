@@ -23,6 +23,7 @@ public partial class Room1PuzzleHandlerTests
     private const string UnknownAction = "Невідома дія.";
     private const string WrongRoomAction = "Ця дія зараз недоступна.";
     private const string RadioNote = "Радіо 104.5 FM: куранти пробили 03:45";
+    private const string RadioGate = "Спочатку знайдіть частоту в шухляді каміна.";
 
     private static readonly Room1PuzzleHandler Handler = new();
 

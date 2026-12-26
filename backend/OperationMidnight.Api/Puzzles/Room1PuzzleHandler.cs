@@ -112,6 +112,15 @@ public sealed class Room1PuzzleHandler : IPuzzleHandler
         }
 
         var state = room.Room1;
+
+        // Гейт: частоту продиктовує записка в шухляді (isDrawerOpen ставиться
+        // сервером разом з isGarlandSolved). Перевіряється після payload/діапазону —
+        // некоректні дані відкидаються першими.
+        if (!state.IsDrawerOpen)
+        {
+            return new PuzzleResult(new ActionFeedbackDto(false, "Спочатку знайдіть частоту в шухляді каміна."));
+        }
+
         if (state.IsRadioSolved)
         {
             return Info("Куранти пробили 03:45.");

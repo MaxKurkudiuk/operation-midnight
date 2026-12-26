@@ -190,9 +190,17 @@ public class GameHub(
 
         lock (room.SyncLock)
         {
-            if (room.Status != GameStatus.InProgress)
+            if (room.Status == GameStatus.WaitingForPlayers)
+            {
+                feedback = Fail("Очікуємо приєднання другого гравця.");
+            }
+            else if (room.Status != GameStatus.InProgress)
             {
                 feedback = Fail("Гра вже завершена.");
+            }
+            else if (seconds < 0 || seconds > room.RoundMinutes * 60)
+            {
+                feedback = Fail("Некоректні дані дії.");
             }
             else
             {

@@ -96,7 +96,7 @@ public class RoomManager(IOptions<GameOptions> options) : IRoomManager
             room.Player2 = player;
             room.Status = GameStatus.InProgress;
             room.StartedAtUtc = now;
-            room.EndsAtUtc = now.AddMinutes(_options.RoundMinutes);
+            room.EndsAtUtc = now.AddMinutes(room.RoundMinutes);
 
             return Success(room, player, PlayerRole.Player2, RoomStateProjector.ToDto(room, now));
         }

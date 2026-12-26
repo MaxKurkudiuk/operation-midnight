@@ -1,12 +1,11 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('escape-room-ui');
+  // Тимчасова заглушка частини A: Лобі — частина C, ігровий екран — частина B.
+  // Файл/клас лишені як згенерував CLI (app.ts / App) — на них спираються частини B і C.
 }

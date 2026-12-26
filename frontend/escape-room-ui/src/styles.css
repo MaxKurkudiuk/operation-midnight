@@ -1,1 +1,34 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+/* Темна святкова палітра (Етап 2A): темно-синій/смарагдовий фон,
+   золоті й червоні акценти. Токени @theme генерують утиліти
+   (bg-night-900, text-gold-400, bg-berry-600 тощо).
+   ЗАБОРОНЕНО: tailwind.config.js і @tailwind base/components/utilities — це синтаксис v3. */
+@theme {
+  /* Нічне небо — фони */
+  --color-night-950: #050a18;
+  --color-night-900: #0a1428;
+  --color-night-800: #101f3d;
+  --color-night-700: #182c55;
+
+  /* Ялина/смарагд — фони й спокійні акценти */
+  --color-pine-900: #06231c;
+  --color-pine-800: #0a3529;
+  --color-pine-700: #0e4a38;
+  --color-pine-500: #1a8a63;
+
+  /* Золото — головний акцент */
+  --color-gold-300: #f5d783;
+  --color-gold-400: #e8c15a;
+  --color-gold-500: #d4a737;
+
+  /* Червона ягода — акценти й попередження */
+  --color-berry-400: #e05260;
+  --color-berry-500: #c62f3e;
+  --color-berry-600: #a8232f;
+
+  /* Сніг — текст */
+  --color-snow-100: #eef3fb;
+  --color-snow-300: #c3cfe3;
+  --color-snow-500: #8fa3c4;
+}

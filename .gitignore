@@ -9,3 +9,6 @@ TestResults/
 node_modules/
 dist/
 .angular/
+
+# Робочі документи процесу (стан/промпти етапів) — не версіонуються
+Docs/temp/

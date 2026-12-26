@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { ModalType } from '../../../../core/models/hotspot.models';
 import { GameHubService } from '../../../../core/services/game-hub.service';
 import { formatMMSS } from '../../../../core/utils/time';
@@ -15,12 +15,14 @@ import { PuzzleModalWrapperComponent } from '../puzzle-modal-wrapper/puzzle-moda
 import { RoomStageComponent } from '../room-stage/room-stage.component';
 
 /**
- * Головний контейнер ігрового екрана (крок 3.4 Етапу 3, крок 4.3 Етапу 4):
- * об'єднує HUD-панель, 2D-сцену з хотспотами та тост фідбеку; тримає
- * activeModal і рендерить модалку відповідного типу. Усі 5 модалок Кімнати 1
- * підключено (4C: garland/drawer/clock; 4D: elf-board/radio); решта 9 типів —
- * тестова модалка (@default, Етапи 5–6). У режимі ?debug=true — два тестові
- * тригери (тост і модалка). Жодного звуку (Етап 7).
+ * Головний контейнер ігрового екрана (крок 3.4 Етапу 3, крок 4.3 Етапу 4,
+ * інтеграція Етапу 4 — частина E): об'єднує HUD-панель, 2D-сцену з хотспотами
+ * та тост фідбеку; тримає activeModal і рендерить модалку відповідного типу.
+ * Усі 5 модалок Кімнати 1 підключено (4C: garland/drawer/clock; 4D:
+ * elf-board/radio); решта 9 типів — тестова модалка (@default, Етапи 5–6).
+ * Застаріла модалка закривається при зміні кімнати або завершенні гри (4E).
+ * У режимі ?debug=true — два тестові тригери (тост і модалка).
+ * Жодного звуку (Етап 7).
  */
 @Component({
   selector: 'app-game-container',
@@ -48,9 +50,25 @@ export class GameContainerComponent {
   /** Поточна модалка (null — немає). Реальні: 5 модалок Кімнати 1 (4C–4D), решта — Етапи 5–6. */
   protected readonly activeModal = signal<ModalType | null>(null);
 
+  /** Останній побачений індекс кімнати — для виявлення переходу «годинник → Кімната 2» (4E). */
+  private lastRoomIndex = 1;
+
   constructor() {
     const view = this.document.defaultView;
     this.isDebug = view !== null && new URLSearchParams(view.location.search).get('debug') === 'true';
+
+    // Скидання застарілої модалки при зміні кімнати/стану (Етап 4E): якщо
+    // currentRoomIndex ЗМІНИВСЯ (перехід відбувається просто під час гри —
+    // isClockSolved → Кімната 2) або status !== 'InProgress' (у т.ч. null після
+    // leaveRoom) — активну модалку закрито. Інакше модалка Кімнати 1 лишилась
+    // би відкритою поверх Кімнати 2.
+    effect(() => {
+      const state = this.hub.roomState();
+      if (state === null || state.status !== 'InProgress' || state.currentRoomIndex !== this.lastRoomIndex) {
+        this.activeModal.set(null);
+      }
+      this.lastRoomIndex = state?.currentRoomIndex ?? 1;
+    });
   }
 
   // ─── Модалки ──────────────────────────────────────────────────────────────────

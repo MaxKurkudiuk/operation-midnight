@@ -63,18 +63,19 @@ export class GameContainerComponent {
    *  + 5 модалок Кімнати 2 (5C–5D); решта 4 типи — Кімната 3, Етап 6. */
   protected readonly activeModal = signal<ModalType | null>(null);
 
-  /** Останній побачений індекс кімнати — для виявлення переходу «годинник → Кімната 2» (4E). */
+  /** Останній побачений індекс кімнати — для виявлення зміни кімнати (4E). */
   private lastRoomIndex = 1;
 
   constructor() {
     const view = this.document.defaultView;
     this.isDebug = view !== null && new URLSearchParams(view.location.search).get('debug') === 'true';
 
-    // Скидання застарілої модалки при зміні кімнати/стану (Етап 4E): якщо
-    // currentRoomIndex ЗМІНИВСЯ (перехід відбувається просто під час гри —
-    // isClockSolved → Кімната 2) або status !== 'InProgress' (у т.ч. null після
-    // leaveRoom) — активну модалку закрито. Інакше модалка Кімнати 1 лишилась
-    // би відкритою поверх Кімнати 2.
+    // Скидання застарілої модалки при зміні кімнати/стану (Етап 4E, універсальне
+    // для всіх переходів): якщо currentRoomIndex ЗМІНИВСЯ (переходи відбуваються
+    // просто під час гри — isClockSolved → Кімната 2, R2_UNLOCK_GARAGE → Кімната 3)
+    // або status !== 'InProgress' (у т.ч. null після leaveRoom) — активну модалку
+    // закрито. Інакше модалка попередньої кімнати лишилась би відкритою поверх
+    // наступної.
     effect(() => {
       const state = this.hub.roomState();
       if (state === null || state.status !== 'InProgress' || state.currentRoomIndex !== this.lastRoomIndex) {

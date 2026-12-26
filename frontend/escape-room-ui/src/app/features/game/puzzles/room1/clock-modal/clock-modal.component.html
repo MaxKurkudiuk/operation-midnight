@@ -1,0 +1,47 @@
+<!-- Гейт: радіо ще не налаштовано — кнопка лишається активною,
+     сервер відхилить дію канонічним текстом (тост). -->
+@if (!isRadioSolved()) {
+  <p class="rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-2 text-sm text-gold-300">
+    Спочатку налаштуйте радіо
+  </p>
+}
+
+<p class="mt-3 text-sm text-snow-300">
+  Зараз показує:
+  <span class="font-mono font-semibold text-snow-100">{{ clockTime() }}</span>
+</p>
+
+<!-- Селекти годин 00..23 та хвилин 00/15/30/45. -->
+<div class="mt-4 grid grid-cols-2 gap-3">
+  <label class="block text-sm text-snow-300">
+    Години
+    <select
+      class="mt-1 w-full rounded-lg border border-night-700 bg-night-900 px-3 py-2 text-snow-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+      (change)="onHourChange($event)"
+    >
+      @for (h of hours; track h) {
+        <option [value]="h" [selected]="h === selectedHour()">{{ pad(h) }}</option>
+      }
+    </select>
+  </label>
+  <label class="block text-sm text-snow-300">
+    Хвилини
+    <select
+      class="mt-1 w-full rounded-lg border border-night-700 bg-night-900 px-3 py-2 text-snow-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+      (change)="onMinuteChange($event)"
+    >
+      @for (m of minutes; track m) {
+        <option [value]="m" [selected]="m === selectedMinute()">{{ pad(m) }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<!-- R1_SET_CLOCK з { hour, minute } — числами; фідбек — через тост. -->
+<button
+  type="button"
+  (click)="submit()"
+  class="mt-5 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+>
+  Встановити стрілки
+</button>

@@ -1,0 +1,50 @@
+<!-- Стан: вирішено — або підказка про послідовність партнера. -->
+@if (isSolved()) {
+  <p class="text-sm font-semibold text-gold-300">Гірлянда сяє!</p>
+} @else {
+  <p class="text-sm text-snow-300">
+    Натискайте лампочки в порядку, який продиктує партнер із дошки.
+  </p>
+}
+
+<!-- 5 індикаторів поточного вводу: заповнені слоти = garlandSequence. -->
+<div class="mt-4 flex items-center justify-center gap-3">
+  @for (i of slots; track i) {
+    @if (colorAt(i); as color) {
+      <span
+        role="img"
+        class="h-5 w-5 rounded-full"
+        [class]="dotClass(color)"
+        [attr.aria-label]="label(color)"
+      ></span>
+    } @else {
+      <span class="h-5 w-5 rounded-full border-2 border-dashed border-night-700"></span>
+    }
+  }
+</div>
+
+<!-- Кнопки кольорів (payload: color — GarlandColor). -->
+<div class="mt-5 grid grid-cols-2 gap-2">
+  @for (color of colors; track color) {
+    <button
+      type="button"
+      (click)="press(color)"
+      [disabled]="isSolved()"
+      [attr.aria-label]="'Натиснути лампочку: ' + label(color)"
+      class="flex items-center justify-center gap-2 rounded-lg border border-night-700 px-3 py-2 text-sm font-medium text-snow-100 transition-colors hover:border-gold-500/60 hover:bg-night-700/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <span class="h-4 w-4 rounded-full" [class]="dotClass(color)"></span>
+      {{ label(color) }}
+    </button>
+  }
+</div>
+
+<!-- Скидання поточної послідовності (R1_RESET_GARLAND, payload {}). -->
+<button
+  type="button"
+  (click)="reset()"
+  [disabled]="isSolved()"
+  class="mt-3 w-full rounded-lg border border-night-700 px-3 py-2 text-sm font-medium text-snow-300 transition-colors hover:border-berry-400/60 hover:text-berry-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+>
+  Скинути
+</button>

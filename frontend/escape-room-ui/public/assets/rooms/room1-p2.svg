@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <title>Кімната 1: Комора ельфів — тимчасова заглушка фону</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06231c"/>
+      <stop offset="1" stop-color="#0a1428"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Фон і підлога -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect y="780" width="1600" height="120" fill="#050a18" opacity="0.5"/>
+  <g fill="#eef3fb" opacity="0.25">
+    <circle cx="140" cy="100" r="3"/><circle cx="760" cy="140" r="3"/>
+    <circle cx="1460" cy="120" r="3"/><circle cx="880" cy="720" r="3"/>
+    <circle cx="1520" cy="560" r="3"/>
+  </g>
+
+  <text x="800" y="64" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="42" font-weight="700" fill="#e8c15a">Кімната 1: Комора ельфів</text>
+  <text x="800" y="98" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="18" fill="#8fa3c4">тимчасова SVG-заглушка (Етап 3A)</text>
+
+  <!-- Дошка з малюнком (зона room1-p2-elf-board) -->
+  <rect x="232" y="176" width="400" height="236" rx="10" fill="#101f3d" stroke="#d4a737" stroke-width="8"/>
+  <g fill="none" stroke-width="4">
+    <circle cx="330" cy="246" r="20" stroke="#c3cfe3"/>
+    <circle cx="330" cy="300" r="32" stroke="#c3cfe3"/>
+    <polygon points="470,226 434,318 506,318" stroke="#1a8a63"/>
+    <line x1="470" y1="318" x2="470" y2="334" stroke="#1a8a63"/>
+    <path d="M 540 270 q 18 -16 36 0 q 18 16 36 0" stroke="#e05260"/>
+  </g>
+  <g fill="#c3cfe3">
+    <circle cx="330" cy="290" r="3"/><circle cx="330" cy="306" r="3"/>
+  </g>
+
+  <!-- Стіл із ретро-радіо (зона room1-p2-radio) -->
+  <rect x="976" y="536" width="336" height="14" rx="4" fill="#182c55"/>
+  <rect x="996" y="550" width="14" height="40" fill="#182c55"/>
+  <rect x="1278" y="550" width="14" height="40" fill="#182c55"/>
+  <line x1="1214" y1="464" x2="1266" y2="392" stroke="#8fa3c4" stroke-width="4"/>
+  <circle cx="1266" cy="392" r="5" fill="#e05260"/>
+  <rect x="1026" y="464" width="220" height="72" rx="10" fill="#101f3d" stroke="#182c55" stroke-width="4"/>
+  <circle cx="1078" cy="500" r="20" fill="#050a18" stroke="#e8c15a" stroke-width="4"/>
+  <line x1="1078" y1="500" x2="1078" y2="486" stroke="#e8c15a" stroke-width="3"/>
+  <g stroke="#8fa3c4" stroke-width="3">
+    <line x1="1140" y1="478" x2="1140" y2="522"/>
+    <line x1="1154" y1="478" x2="1154" y2="522"/>
+    <line x1="1168" y1="478" x2="1168" y2="522"/>
+    <line x1="1182" y1="478" x2="1182" y2="522"/>
+    <line x1="1196" y1="478" x2="1196" y2="522"/>
+  </g>
+  <circle cx="1224" cy="482" r="6" fill="#e05260"/>
+
+  <!-- Ящики комори (декорація) -->
+  <g>
+    <rect x="180" y="660" width="150" height="110" rx="6" fill="#101f3d" stroke="#182c55" stroke-width="4"/>
+    <line x1="180" y1="660" x2="330" y2="770" stroke="#182c55" stroke-width="3"/>
+    <line x1="330" y1="660" x2="180" y2="770" stroke="#182c55" stroke-width="3"/>
+    <rect x="356" y="700" width="110" height="70" rx="6" fill="#101f3d" stroke="#182c55" stroke-width="4"/>
+  </g>
+
+  <!-- Рамки та підписи зон (пунктир — лише для перевірки калібрування) -->
+  <g fill="none" stroke="#8fa3c4" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="12 9">
+    <rect x="192" y="144" width="480" height="342" rx="16"/>
+    <rect x="960" y="432" width="352" height="162" rx="16"/>
+  </g>
+  <g font-family="system-ui, 'Segoe UI', sans-serif" font-size="28" fill="#c3cfe3" text-anchor="middle">
+    <text x="432" y="464">Дошка з малюнком</text>
+    <text x="1136" y="574">Ретро-радіо</text>
+  </g>
+</svg>

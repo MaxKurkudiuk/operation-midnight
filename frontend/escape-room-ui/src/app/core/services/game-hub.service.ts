@@ -150,6 +150,23 @@ export class GameHubService {
     this.errorMessage.set(null);
   }
 
+  /**
+   * Тестовий фідбек для режиму ?debug=true (Етап 3, частина D): кладе
+   * тестовий ActionFeedbackDto в lastFeedback, щоб перевірити тост без дій
+   * гравця. Успіх/помилка чергуються при кожному виклику. Звук — null
+   * (звук реалізує SoundService на Етапі 7).
+   */
+  setDebugFeedback(): void {
+    const success = this.lastFeedback()?.success !== true;
+    this.lastFeedback.set({
+      success,
+      message: success
+        ? 'Тестовий тост: приклад успішного фідбеку.'
+        : 'Тестовий тост: приклад помилки.',
+      sound: null,
+    });
+  }
+
   // ─── Приватна логіка ─────────────────────────────────────────────────────────
 
   /** Повертає true, якщо з'єднання встановлено. */

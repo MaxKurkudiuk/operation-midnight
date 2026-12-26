@@ -1,0 +1,15 @@
+<!-- Тост фідбеку (крок 3.4): знизу екрана, 3 с; role="status".
+     Успіх — pine, помилка — berry. Звук не відтворюється (Етап 7). -->
+@if (toast(); as feedback) {
+  <div
+    role="status"
+    class="fixed bottom-4 left-1/2 z-50 w-[min(92vw,30rem)] -translate-x-1/2 rounded-xl border px-4 py-3 text-center text-sm font-medium shadow-2xl"
+    [class]="
+      feedback.success
+        ? 'border-pine-500/60 bg-pine-800 text-snow-100'
+        : 'border-berry-500/70 bg-night-800 text-berry-400'
+    "
+  >
+    {{ feedback.message }}
+  </div>
+}

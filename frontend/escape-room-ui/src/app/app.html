@@ -1,67 +1,15 @@
-<!-- Рендеринг Етапу 2 (крок 2.5): Лобі ↔ ігровий екран через @if; маршрутизації немає. -->
+<!-- Рендеринг: Лобі ↔ ігровий екран через @if; маршрутизації немає (крок 2.5). -->
 @if (hub.isInGame()) {
-  <!-- temporary — прибирається у частині D (замінює GameContainer) -->
-  <app-hud-bar />
-  <main
-    class="flex min-h-screen flex-col items-center justify-center gap-6 bg-night-900 px-4 py-10 text-snow-100"
-  >
-    <h1 class="text-3xl font-bold tracking-wide text-gold-400">Операція: Північ</h1>
-
-    <!-- Заглушка ігрового екрана: роль, імена, онлайн-статус, локальний таймер. -->
-    <section
-      class="w-full max-w-md space-y-5 rounded-2xl border border-night-700 bg-night-800 p-6"
-      aria-label="Ігровий екран"
-    >
-      <dl class="space-y-3 border-b border-night-700 pb-4">
-        <div class="flex items-center justify-between gap-4">
-          <dt class="text-sm text-snow-500">Ваша роль</dt>
-          <dd class="font-semibold text-gold-300">{{ roleLabel() }}</dd>
-        </div>
-        <div class="flex items-center justify-between gap-4">
-          <dt class="text-sm text-snow-500">Ваше ім’я</dt>
-          <dd class="font-semibold">{{ myName() }}</dd>
-        </div>
-        <div class="flex items-center justify-between gap-4">
-          <dt class="text-sm text-snow-500">Партнер</dt>
-          <dd class="flex items-center gap-2 font-semibold">
-            {{ partnerName() }}
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full bg-night-900 px-2.5 py-1 text-xs font-normal"
-              [class.text-pine-500]="hub.isPartnerOnline()"
-              [class.text-berry-400]="!hub.isPartnerOnline()"
-            >
-              <span
-                class="h-1.5 w-1.5 rounded-full"
-                aria-hidden="true"
-                [class.bg-pine-500]="hub.isPartnerOnline()"
-                [class.bg-berry-400]="!hub.isPartnerOnline()"
-              ></span>
-              {{ hub.isPartnerOnline() ? 'онлайн' : 'офлайн' }}
-            </span>
-          </dd>
-        </div>
-      </dl>
-
-      <div class="space-y-1 rounded-xl bg-night-900 p-5 text-center">
-        <p class="text-xs tracking-widest text-snow-500 uppercase">Залишок часу</p>
-        <p class="font-mono text-5xl font-bold text-gold-400">{{ timeLabel() }}</p>
-        @if (finishedLabel(); as label) {
-          <p class="pt-2 text-sm font-semibold text-gold-300">{{ label }}</p>
-          <p class="text-xs text-snow-500">Витрачено: {{ elapsedLabel() }}</p>
-        }
-      </div>
-    </section>
-
-    <!-- temporary — прибирається у частині D (замінює GameContainer);
-         обробку (selectHotspot) не реалізовано — модалки з'являться у частині D. -->
-    <app-room-stage />
-  </main>
+  <!-- Ігровий екран (крок 3.4 Етапу 3): HUD + 2D-сцена + тост + модальна обгортка.
+       Тимчасову заглушку та монітори частин B/C замінено GameContainer. -->
+  <app-game-container />
 } @else {
   <!-- Лобі (форма або кімната очікування) — стан кімнати відсутній або WaitingForPlayers. -->
   <app-lobby />
 }
 
-<!-- Оверлей перепідключення: з'єднання розірване, триває нескінченний reconnect з бекофом. -->
+<!-- Оверлей перепідключення: з'єднання розірване, триває нескінченний reconnect з бекофом.
+     Глобальний — всередині сцени його НЕ дублюють. -->
 @if (hub.connectionState() === 'reconnecting') {
   <div
     class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-night-950/85 px-4 backdrop-blur-sm"

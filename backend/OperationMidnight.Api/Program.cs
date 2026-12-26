@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
 using OperationMidnight.Api.Hubs;
+using OperationMidnight.Api.Puzzles;
 using OperationMidnight.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,8 +32,9 @@ builder.Services.AddCors(corsOptions =>
 builder.Services.AddSingleton<IRoomManager, RoomManager>();
 builder.Services.AddHostedService<GameTimerWorker>();
 
-// Хендлери IPuzzleHandler реєструються як singleton'и в міру створення кімнат
-// (Етапи 4–6); на Етапі 1 колекція хендлерів порожня.
+// Хендлери загадок реєструються як singleton'и (DI колекція передається в GameHub).
+builder.Services.AddSingleton<IPuzzleHandler, Room1PuzzleHandler>();
+// Етапи 5–6 додадуть Room2PuzzleHandler і Room3PuzzleHandler.
 
 var app = builder.Build();
 

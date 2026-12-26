@@ -1,0 +1,43 @@
+<!-- Частоту продиктовує партнер із записки в шухляді (P1); при вирішені —
+     розшифроване повідомлення замість підказки. -->
+@if (isSolved()) {
+  <p
+    class="rounded-lg border border-pine-500/60 bg-pine-800 px-3 py-2 text-center text-sm font-semibold text-snow-100"
+  >
+    Куранти пробили 03:45
+  </p>
+} @else {
+  <p class="text-sm text-snow-300">
+    Партнер продиктує частоту із записки в шухляді каміна.
+  </p>
+}
+
+<!-- Поточна частота: «xx.x FM» (radioFrequency зі стану, toFixed(1)). -->
+<p
+  class="mt-4 rounded-lg border border-night-700 bg-night-900 px-4 py-3 text-center font-mono text-3xl font-bold tracking-widest text-gold-300"
+>
+  {{ frequencyLabel() }} FM
+</p>
+
+<!-- Крок ±0.5; на межах діапазону 88.0..108.0 кнопка вимкнена (контракт §6).
+     Фідбек сервера автоматично йде через тост. -->
+<div class="mt-4 grid grid-cols-2 gap-3">
+  <button
+    type="button"
+    (click)="decrease()"
+    [disabled]="!canDecrease()"
+    aria-label="Зменшити частоту на 0.5"
+    class="rounded-lg border border-night-700 px-3 py-2 text-lg font-semibold text-snow-100 transition-colors hover:border-gold-500/60 hover:bg-night-700/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    −0.5
+  </button>
+  <button
+    type="button"
+    (click)="increase()"
+    [disabled]="!canIncrease()"
+    aria-label="Збільшити частоту на 0.5"
+    class="rounded-lg border border-night-700 px-3 py-2 text-lg font-semibold text-snow-100 transition-colors hover:border-gold-500/60 hover:bg-night-700/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    +0.5
+  </button>
+</div>

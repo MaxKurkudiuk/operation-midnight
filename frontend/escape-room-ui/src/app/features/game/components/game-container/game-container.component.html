@@ -35,10 +35,9 @@
 <!-- Тост фідбеку (3 с; звук — Етап 7). -->
 <app-feedback-toast />
 
-<!-- Модальна обгортка. ТИМЧАСОВО (Етап 4C): реальні модалки Гравця 1
-     (garland/drawer/clock) — заголовок з label-а хотспота поточної сцени
-     (modalTitle()); частина D підключить P2-модалки (elf-board/radio);
-     решта типів — тестова модалка (@default, Етапи 5–6). -->
+<!-- Модальна обгортка: усі 5 реальних модалок Кімнати 1 (garland/drawer/clock/
+     elf-board/radio) — заголовок з label-а хотспота поточної сцени
+     (modalTitle()); решта 9 типів — тестова модалка (@default, Етапи 5–6). -->
 @switch (activeModal()) {
   @case (null) {
     <!-- Модалку не відкрито. -->
@@ -56,6 +55,16 @@
   @case ('clock') {
     <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
       <app-clock-modal />
+    </app-puzzle-modal-wrapper>
+  }
+  @case ('elf-board') {
+    <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
+      <app-elf-board-modal />
+    </app-puzzle-modal-wrapper>
+  }
+  @case ('radio') {
+    <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
+      <app-radio-modal />
     </app-puzzle-modal-wrapper>
   }
   @default {

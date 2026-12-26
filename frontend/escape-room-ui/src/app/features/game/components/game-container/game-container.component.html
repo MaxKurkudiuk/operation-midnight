@@ -36,9 +36,10 @@
 <app-feedback-toast />
 
 <!-- Модальна обгортка: усі 5 реальних модалок Кімнати 1 (garland/drawer/clock/
-     elf-board/radio) + 3 модалки Гравця 1 Кімнати 2 (5C: conveyor/
-     pneumatic-send/garage-door) — заголовок з label-а хотспота поточної сцени
-     (modalTitle()); решта 6 типів — тестова модалка (@default). -->
+     elf-board/radio) + 5 модалок Кімнати 2 (5C–5D: conveyor/pneumatic-send/
+     garage-door/letter-archive/pneumatic-receive) — заголовок з label-а
+     хотспота поточної сцени (modalTitle()); решта 4 типи — тестова модалка
+     (Кімната 3, Етап 6). -->
 @switch (activeModal()) {
   @case (null) {
     <!-- Модалку не відкрито. -->
@@ -68,8 +69,8 @@
       <app-radio-modal />
     </app-puzzle-modal-wrapper>
   }
-  <!-- Кімната 2, Гравець 1 (Етап 5C); temporary — частина D підключить
-       P2-модалки (letter-archive/pneumatic-receive). -->
+  <!-- Кімната 2 (Етап 5C–5D): Гравець 1 — conveyor/pneumatic-send/garage-door;
+       Гравець 2 — letter-archive/pneumatic-receive. -->
   @case ('conveyor') {
     <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
       <app-conveyor-modal />
@@ -83,6 +84,16 @@
   @case ('garage-door') {
     <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
       <app-garage-door-modal />
+    </app-puzzle-modal-wrapper>
+  }
+  @case ('letter-archive') {
+    <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
+      <app-letter-archive-modal />
+    </app-puzzle-modal-wrapper>
+  }
+  @case ('pneumatic-receive') {
+    <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
+      <app-pneumatic-receive-modal />
     </app-puzzle-modal-wrapper>
   }
   @default {

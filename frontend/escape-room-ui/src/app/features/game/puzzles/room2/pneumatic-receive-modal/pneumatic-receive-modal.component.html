@@ -1,0 +1,31 @@
+<!-- !isPackageSent: капсула ще в дорозі (канон 5.3.5). -->
+@if (!isSent()) {
+  <p class="text-sm text-snow-300">Капсула ще в дорозі…</p>
+} @else if (!isOpened()) {
+  <p class="text-sm text-snow-300">
+    Капсула прибула від партнера — час її відкрити.
+  </p>
+  <!-- R2_OPEN_PACKAGE {}; фідбек сервера («У капсулі перфокарта: код від
+       гаража 2027.») — через тост. -->
+  <button
+    type="button"
+    (click)="open()"
+    aria-label="Відкрити капсулу"
+    class="mt-4 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+  >
+    Відкрити капсулу
+  </button>
+} @else {
+  <!-- Перфокарта: код «2027» — константа контракту §6 (значення для
+       відображення, НЕ дублює стан — у стані лише прапорець isPackageOpened;
+       як записка «104.5 FM» у drawer-modal К1). -->
+  <div class="rounded-xl bg-snow-100 p-4 text-night-900 shadow-lg">
+    <p class="text-xs font-semibold tracking-wide text-night-700 uppercase">
+      Перфокарта з капсули
+    </p>
+    <p class="mt-2 font-mono text-3xl font-bold tracking-wide">2027</p>
+  </div>
+  <p class="mt-3 text-sm text-snow-300">
+    Продиктуйте код партнеру — він відчинить двері гаража.
+  </p>
+}

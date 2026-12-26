@@ -8,8 +8,8 @@ import { getScene } from '../../config/rooms.config';
  * Компонент 2D-сцени (крок 3.3 Етапу 3): адаптивний контейнер 16:9, фон,
  * %-хотспоти з rooms.config залежно від кімнати/ролі, мапа «вирішено» з
  * RoomStateDto, режим калібрування ?debug=true. Клік по хотспоту лише емітить
- * (selectHotspot) — обробка (модалки) з'явиться у частині D; жодних дій
- * (ACTIONS) і звуку.
+ * (selectHotspot) — модалки відкриває GameContainerComponent (Етапи 4–5);
+ * жодних дій (ACTIONS) і звуку.
  */
 @Component({
   selector: 'app-room-stage',
@@ -21,7 +21,7 @@ export class RoomStageComponent {
   protected readonly hub = inject(GameHubService);
   private readonly document = inject(DOCUMENT);
 
-  /** Клік по хотспоту: еміт зони; обробка (модалка) — частина D. */
+  /** Клік по хотспоту: еміт зони; модалки відкриває GameContainerComponent. */
   readonly selectHotspot = output<Hotspot>();
 
   /** Режим калібрування ?debug=true: рамка berry + id і координати всіх зон. */
@@ -58,8 +58,9 @@ export class RoomStageComponent {
   // ─── Мапа «вирішено» (RoomStateDto) ───────────────────────────────────────────
 
   /**
-   * ПОПЕРЕДНЯ мапа «hotspot.id → boolean» з RoomStateDto — уточнюється
-   * на Етапах 4–6 (план Етапу 3, частина C).
+   * Мапа «hotspot.id → boolean» з RoomStateDto. Кімната 1 (4C–4D) і Кімната 2
+   * (5C–5D) підтверджені реальними прапорцями стану; Кімната 3 — уточнюється
+   * на Етапі 6 (там з'являться реальні модалки).
    */
   private readonly solvedMap = computed<Record<string, boolean>>(() => {
     const state = this.hub.roomState();
@@ -71,14 +72,15 @@ export class RoomStageComponent {
       'room1-p1-clock': state.room1.isClockSolved,
       'room1-p2-radio': state.room1.isRadioSolved,
       'room1-p2-elf-board': false,
-      // Кімната 2: пакувальний пульт / архів листів
+      // Кімната 2: пакувальний пульт / архів листів (прапорці підтверджені 5D)
       'room2-p1-conveyor': state.room2.packedGiftsCount === 3,
       'room2-p1-pneumatic-send': state.room2.isPackageSent,
-      // Попередньо: двері гаража вважаються «вирішеними», коли гру перенесено в кімнату 3.
+      // Двері гаража «вирішені», коли гру перенесено в кімнату 3.
       'room2-p1-garage-door': state.currentRoomIndex === 3,
+      // Каталог листів — довідник, а не загадка (завжди false).
       'room2-p2-letter-archive': false,
       'room2-p2-pneumatic-receive': state.room2.isPackageOpened,
-      // Кімната 3: кабіна санчат / метеостанція
+      // Кімната 3: кабіна санчат / метеостанція (попередньо — Етап 6)
       'room3-p1-sleigh-dashboard': state.room3.isCoordinatesSolved,
       'room3-p1-launch': false,
       'room3-p2-power-generator': state.room3.isPowerBalanced,

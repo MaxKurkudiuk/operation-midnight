@@ -1,0 +1,9 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Node (frontend, Етап 2)
+node_modules/

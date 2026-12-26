@@ -1,0 +1,54 @@
+namespace OperationMidnight.Api.Models;
+
+/// <summary>Гравець в ігровій кімнаті.</summary>
+public class PlayerInfo
+{
+    public required string Name { get; init; }
+    public required string Token { get; init; }
+    public string? ConnectionId { get; set; }
+    public bool IsConnected { get; set; }
+}
+
+/// <summary>
+/// Жива ігрова кімната. Усі зміни стану виконуються всередині <c>lock (SyncLock)</c>;
+/// snapshot для клієнта будує <see cref="Services.RoomStateProjector"/>.
+/// </summary>
+public class GameRoom
+{
+    public required string RoomCode { get; init; }
+
+    /// <summary>Об'єкт синхронізації стану кімнати.</summary>
+    public object SyncLock { get; } = new();
+
+    public GameStatus Status { get; set; } = GameStatus.WaitingForPlayers;
+    public int CurrentRoomIndex { get; set; } = 1;
+
+    public DateTime CreatedAtUtc { get; set; }
+    public DateTime? StartedAtUtc { get; set; }
+    public DateTime? FinishedAtUtc { get; set; }
+    public DateTime? EndsAtUtc { get; set; }
+
+    /// <summary>
+    /// Тривалість раунду кімнати у хвилинах — копія <c>GameOptions.RoundMinutes</c>
+    /// на момент створення кімнати (проєкція стану не залежить від DI).
+    /// </summary>
+    public int RoundMinutes { get; init; } = 30;
+
+    public PlayerInfo? Player1 { get; set; }
+    public PlayerInfo? Player2 { get; set; }
+
+    public Room1State Room1 { get; } = new();
+    public Room2State Room2 { get; } = new();
+    public Room3State Room3 { get; } = new();
+
+    public List<string> SharedNotes { get; } = [];
+
+    /// <summary>Додає спільну нотатку, якщо її ще немає (панель нотаток без дублікатів).</summary>
+    public void AddSharedNote(string note)
+    {
+        if (!SharedNotes.Contains(note))
+        {
+            SharedNotes.Add(note);
+        }
+    }
+}

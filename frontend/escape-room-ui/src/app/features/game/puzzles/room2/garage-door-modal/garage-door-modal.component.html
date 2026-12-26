@@ -1,0 +1,63 @@
+<!-- Гейт !isPackageOpened (канон 5.3.3): підказка — текст сервера; клавіатура
+     і кнопка ВИМКНЕНІ (інакше клік по «Ввести код» з порожнім полем дав би
+     «Введіть код.» замість підказки про замок — сервер перевіряє порожнечу
+     ПЕРЕД гейтом, контракт §5). -->
+@if (!isUnlocked()) {
+  <p class="rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-2 text-sm text-gold-300">
+    Замок не реагує. Схоже, потрібен код із капсули.
+  </p>
+} @else {
+  <p class="text-sm text-snow-300">
+    Партнер відкрив капсулу — введіть код із перфокарти.
+  </p>
+}
+
+<!-- Дисплей 4-значного коду: заповнені слоти = цифри, введені клавіатурою. -->
+<div class="mt-4 flex items-center justify-center gap-3" aria-label="Дисплей коду">
+  @for (i of slots; track i) {
+    @if (digitAt(i); as digit) {
+      <span
+        class="flex h-12 w-10 items-center justify-center rounded-lg border border-gold-500/50 bg-night-900 font-mono text-2xl font-bold text-gold-300"
+      >
+        {{ digit }}
+      </span>
+    } @else {
+      <span class="h-12 w-10 rounded-lg border-2 border-dashed border-night-700"></span>
+    }
+  }
+</div>
+
+<!-- Цифрова клавіатура 0–9 і ⌫ (максимум 4 цифри; канон 5.3.3). -->
+<div class="mt-4 grid grid-cols-3 gap-2">
+  @for (digit of digits; track digit) {
+    <button
+      type="button"
+      (click)="pressDigit(digit)"
+      [disabled]="!isUnlocked()"
+      [attr.aria-label]="'Цифра ' + digit"
+      class="rounded-lg border border-night-700 px-3 py-2 text-lg font-semibold text-snow-100 transition-colors hover:border-gold-500/60 hover:bg-night-700/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      {{ digit }}
+    </button>
+  }
+  <button
+    type="button"
+    (click)="backspace()"
+    [disabled]="!isUnlocked() || code().length === 0"
+    aria-label="Видалити останню цифру"
+    class="col-span-2 rounded-lg border border-night-700 px-3 py-2 text-lg font-semibold text-snow-300 transition-colors hover:border-berry-400/60 hover:text-berry-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    ⌫
+  </button>
+</div>
+
+<!-- R2_UNLOCK_GARAGE { code }; порожній/хибний код НЕ валідуємо тут —
+     сервер відповість канонічним текстом → тост. -->
+<button
+  type="button"
+  (click)="submit()"
+  [disabled]="!isUnlocked()"
+  class="mt-5 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+>
+  Ввести код
+</button>

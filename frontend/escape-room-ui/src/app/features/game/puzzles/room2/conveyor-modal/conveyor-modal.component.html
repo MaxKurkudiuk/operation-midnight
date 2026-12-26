@@ -1,0 +1,85 @@
+<!-- Фінальний стан: усі подарунки запаковано (замість форми, канон 5.3.1). -->
+@if (isDone()) {
+  <p
+    class="rounded-lg border border-pine-500/60 bg-pine-800 px-3 py-2 text-center text-sm font-semibold text-snow-100"
+  >
+    Усі подарунки запаковано
+  </p>
+} @else if (order(); as current) {
+  <!-- Прогрес X / 3 (загальна кількість — giftOrders.length зі стану). -->
+  <p class="text-sm text-snow-300">
+    Паковано:
+    <span class="font-mono font-semibold text-snow-100">{{ packed() }} / {{ total() }}</span>
+  </p>
+
+  <!-- Картка ПОТОЧНОГО замовлення: ім'я і вага — дані зі стану. -->
+  <div class="mt-3 rounded-xl border border-night-700 bg-night-900 p-4">
+    <p class="text-xs font-semibold tracking-wide text-gold-300 uppercase">
+      Замовлення конвеєра
+    </p>
+    <p class="mt-1 text-lg font-semibold text-snow-100">{{ current.name }}</p>
+    <p class="mt-0.5 text-sm text-snow-300">
+      Вага:
+      <span class="font-mono font-semibold text-snow-100">{{ weightLabel() }}</span>
+    </p>
+  </div>
+
+  <!-- Вимоги (бант/наліпка) не показуємо — їх диктує P2 з каталогу листів. -->
+  <p class="mt-3 text-sm text-snow-300">
+    Партнер продиктує вимоги з каталогу листів.
+  </p>
+
+  <!-- Вибір банта: крапка (токени @theme) + підпис. -->
+  <p class="mt-4 text-sm font-medium text-snow-300">Бант</p>
+  <div class="mt-2 grid grid-cols-3 gap-2">
+    @for (ribbon of ribbons; track ribbon) {
+      <button
+        type="button"
+        (click)="selectRibbon(ribbon)"
+        [attr.aria-pressed]="isSelectedRibbon(ribbon)"
+        [attr.aria-label]="'Обрати бант: ' + ribbonLabel(ribbon)"
+        class="flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+        [class]="
+          isSelectedRibbon(ribbon)
+            ? 'border-gold-500/70 bg-night-700/60 text-snow-100'
+            : 'border-night-700 text-snow-300 hover:border-gold-500/60 hover:bg-night-700/40'
+        "
+      >
+        <span class="h-4 w-4 rounded-full" [class]="ribbonDot(ribbon)"></span>
+        {{ ribbonLabel(ribbon) }}
+      </button>
+    }
+  </div>
+
+  <!-- Вибір наліпки: підписи зі STICKER_LABELS (спільні, канон 5.3.4). -->
+  <p class="mt-4 text-sm font-medium text-snow-300">Наліпка</p>
+  <div class="mt-2 grid grid-cols-3 gap-2">
+    @for (sticker of stickers; track sticker) {
+      <button
+        type="button"
+        (click)="selectSticker(sticker)"
+        [attr.aria-pressed]="isSelectedSticker(sticker)"
+        [attr.aria-label]="'Обрати наліпку: ' + stickerLabel(sticker)"
+        class="rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+        [class]="
+          isSelectedSticker(sticker)
+            ? 'border-gold-500/70 bg-night-700/60 text-snow-100'
+            : 'border-night-700 text-snow-300 hover:border-gold-500/60 hover:bg-night-700/40'
+        "
+      >
+        {{ stickerLabel(sticker) }}
+      </button>
+    }
+  </div>
+
+  <!-- R2_PACK_GIFT { ribbonColor, stickerType }; вимкнена, доки не обрано
+       ОБИДВА значення; фідбек сервера — через тост. -->
+  <button
+    type="button"
+    (click)="pack()"
+    [disabled]="!canSubmit()"
+    class="mt-5 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    Запакувати
+  </button>
+}

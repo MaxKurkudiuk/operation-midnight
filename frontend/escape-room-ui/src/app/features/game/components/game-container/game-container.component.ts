@@ -9,6 +9,9 @@ import { DrawerModalComponent } from '../../puzzles/room1/drawer-modal/drawer-mo
 import { ElfBoardModalComponent } from '../../puzzles/room1/elf-board-modal/elf-board-modal.component';
 import { GarlandModalComponent } from '../../puzzles/room1/garland-modal/garland-modal.component';
 import { RadioModalComponent } from '../../puzzles/room1/radio-modal/radio-modal.component';
+import { ConveyorModalComponent } from '../../puzzles/room2/conveyor-modal/conveyor-modal.component';
+import { GarageDoorModalComponent } from '../../puzzles/room2/garage-door-modal/garage-door-modal.component';
+import { PneumaticSendModalComponent } from '../../puzzles/room2/pneumatic-send-modal/pneumatic-send-modal.component';
 import { FeedbackToastComponent } from '../feedback-toast/feedback-toast.component';
 import { HudBarComponent } from '../hud-bar/hud-bar.component';
 import { PuzzleModalWrapperComponent } from '../puzzle-modal-wrapper/puzzle-modal-wrapper.component';
@@ -19,7 +22,9 @@ import { RoomStageComponent } from '../room-stage/room-stage.component';
  * інтеграція Етапу 4 — частина E): об'єднує HUD-панель, 2D-сцену з хотспотами
  * та тост фідбеку; тримає activeModal і рендерить модалку відповідного типу.
  * Усі 5 модалок Кімнати 1 підключено (4C: garland/drawer/clock; 4D:
- * elf-board/radio); решта 9 типів — тестова модалка (@default, Етапи 5–6).
+ * elf-board/radio) + 3 модалки Гравця 1 Кімнати 2 (5C: conveyor/
+ * pneumatic-send/garage-door); решта 6 типів — тестова модалка (@default:
+ * letter-archive/pneumatic-receive — частина D, 4 типи Кімнати 3 — Етап 6).
  * Застаріла модалка закривається при зміні кімнати або завершенні гри (4E).
  * У режимі ?debug=true — два тестові тригери (тост і модалка).
  * Жодного звуку (Етап 7).
@@ -38,6 +43,9 @@ import { RoomStageComponent } from '../room-stage/room-stage.component';
     ClockModalComponent,
     ElfBoardModalComponent,
     RadioModalComponent,
+    ConveyorModalComponent,
+    PneumaticSendModalComponent,
+    GarageDoorModalComponent,
   ],
 })
 export class GameContainerComponent {
@@ -47,7 +55,8 @@ export class GameContainerComponent {
   /** Режим калібрування/тесту ?debug=true (як у RoomStageComponent). */
   protected readonly isDebug: boolean;
 
-  /** Поточна модалка (null — немає). Реальні: 5 модалок Кімнати 1 (4C–4D), решта — Етапи 5–6. */
+  /** Поточна модалка (null — немає). Реальні: 5 модалок Кімнати 1 (4C–4D)
+   *  + 3 модалки Гравця 1 Кімнати 2 (5C); решта — частина D / Етап 6. */
   protected readonly activeModal = signal<ModalType | null>(null);
 
   /** Останній побачений індекс кімнати — для виявлення переходу «годинник → Кімната 2» (4E). */

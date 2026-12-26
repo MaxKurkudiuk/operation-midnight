@@ -10,7 +10,7 @@
 - `dotnet build backend/OperationMidnight.Api` — 0 помилок / 0 попереджень (`TreatWarningsAsErrors=true`).
 - `dotnet test backend/OperationMidnight.Api.Tests` — 40/40 тестів зелені.
 - Дим-тест: застосунок стартує в Development на `http://localhost:5000`, POST `/hubs/game/negotiate` повертає connectionId — DI (з порожньою колекцією `IEnumerable<IPuzzleHandler>`) та активація хаба працюють.
-- Повний критерій Stage-01 («два гравці → InProgress → DevSetRemaining(2) → Lost») покритий тестами; жива перевірка через SignalR-клієнт — після Етапу 2.
+- Критерій Stage-01 («два гравці → InProgress → DevSetRemaining(2) → Lost») покритий тестами **на рівні логіки** (JoinRoom → InProgress, проєкція часу); гілки хаба та таймера — див. «Відомий борг» у розділі 3. Жива перевірка через SignalR-клієнт — після Етапу 2.
 
 ## 2. Що виконано
 
@@ -58,6 +58,10 @@
 8. **Прибрано шаблонні артефакти**: `Microsoft.AspNetCore.OpenApi`, `OperationMidnight.Api.http`, `coverlet.collector` у тестах.
 9. **Не-ASCII в JSON екранується** System.Text.Json (`\u043D...`) — `JSON.parse` на клієнті обробляє прозоро; це дефолтна поведінка, не баг.
 10. **Проміжні коміти окремо не білдяться** — ланцюг залежностей (Program.cs → хаб → сервіси → моделі) довший за ліміт 5–10 файлів на коміт; фінальний стан білдиться і тести зелені.
+
+### Відомий борг
+
+- **`GameHub` не покритий автоматичними тестами** — прийняте рішення (2026-12-26), скоуп Етапу 1 не розширюємо. Scope тестів Stage-01 (§1.6) обмежений `RoomManager` і `RoomStateProjector`; SignalR-харнес для хаба планом не визначено. Без тестів лишаються гілки: `DevSetRoom`/`DevSetRemaining` (не-Development, `WaitingForPlayers`, `Won`/`Lost`, діапазон `seconds`, помилки кімнати/токена), порядок валідації й broadcast-логіка `PerformAction` (`StateUpdated`/`ActionFeedback`, `GroupExcept`), перехід `InProgress → Lost` у `GameTimerWorker` та його розклад (500 мс / 5 хв; сам `RemoveExpiredRooms` як метод протестований у `RoomManagerSessionTests`). Покриття наразі — code review + жива перевірка на Етапі 2 (acceptance-сценарій Stage-02). Якщо хаб-тести стануть потрібними — окреме завдання після Етапу 2, не в межах Етапу 1.
 
 ## 4. Що врахувати в Етапі 2 (Frontend)
 

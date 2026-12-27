@@ -20,12 +20,12 @@
     <div class="relative mt-2 h-3 rounded-full bg-night-700" aria-hidden="true">
       <div
         class="absolute inset-y-0 bg-pine-500/50"
-        [style.left.percent]="tempZone.left"
-        [style.width.percent]="tempZone.width"
+        [style.left.%]="tempZone.left"
+        [style.width.%]="tempZone.width"
       ></div>
       <div
         class="absolute top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow-100"
-        [style.left.percent]="tempMarker()"
+        [style.left.%]="tempMarker()"
       ></div>
     </div>
     <div class="mt-1 flex justify-between font-mono text-[10px] text-snow-500" aria-hidden="true">
@@ -50,12 +50,12 @@
     <div class="relative mt-2 h-3 rounded-full bg-night-700" aria-hidden="true">
       <div
         class="absolute inset-y-0 bg-pine-500/50"
-        [style.left.percent]="voltZone.left"
-        [style.width.percent]="voltZone.width"
+        [style.left.%]="voltZone.left"
+        [style.width.%]="voltZone.width"
       ></div>
       <div
         class="absolute top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow-100"
-        [style.left.percent]="voltMarker()"
+        [style.left.%]="voltMarker()"
       ></div>
     </div>
     <div class="mt-1 flex justify-between font-mono text-[10px] text-snow-500" aria-hidden="true">

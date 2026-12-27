@@ -1,0 +1,47 @@
+<!-- Перелік гейтів (контракт §5): що вже є для ПУСК і чого бракує. -->
+<ul class="space-y-1.5 text-sm">
+  <li
+    class="flex items-center gap-2 font-medium"
+    [class]="isPowerBalanced() ? 'text-pine-500' : 'text-berry-400'"
+  >
+    <span aria-hidden="true">{{ isPowerBalanced() ? '✓' : '✗' }}</span>
+    Живлення від генератора — {{ isPowerBalanced() ? 'є' : 'немає' }}
+  </li>
+  <li
+    class="flex items-center gap-2 font-medium"
+    [class]="isCoordinatesSolved() ? 'text-pine-500' : 'text-berry-400'"
+  >
+    <span aria-hidden="true">{{ isCoordinatesSolved() ? '✓' : '✗' }}</span>
+    Маршрут — {{ isCoordinatesSolved() ? 'прокладено' : 'не прокладено' }}
+  </li>
+</ul>
+
+<!-- Індикатор натискання партнера (поки його натискання активне; скидається
+     сервером при розсинхроні — стан надходить через StateUpdated). -->
+@if (partnerPressed()) {
+  <p
+    role="status"
+    class="mt-3 flex items-center justify-center gap-2 rounded-lg border border-gold-500/60 bg-gold-500/10 px-3 py-2 text-center text-sm font-semibold text-gold-300"
+  >
+    <span
+      class="h-2 w-2 shrink-0 rounded-full bg-gold-400 motion-safe:animate-pulse"
+      aria-hidden="true"
+    ></span>
+    Партнер натиснув ПУСК
+  </p>
+}
+
+<!-- Велика кнопка ПУСК → R3_PRESS_LAUNCH {}; ВИМКНЕНА, доки виконані обидва
+     гейти (сервер додатково перевіряє їх — контракт §5). -->
+<button
+  type="button"
+  (click)="launch()"
+  [disabled]="!canLaunch()"
+  aria-label="Натиснути ПУСК"
+  class="mt-4 w-full rounded-2xl bg-gold-500 px-4 py-5 text-2xl font-black tracking-widest text-night-950 transition-colors hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
+>
+  ПУСК
+</button>
+
+<!-- Підказка про синхронність: вікно 3 с рахує сервер (GameOptions). -->
+<p class="mt-3 text-center text-xs text-snow-500">Рахуйте вголос: 1 — 2 — 3</p>

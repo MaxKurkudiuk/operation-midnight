@@ -37,9 +37,9 @@
 
 <!-- Модальна обгортка: усі 5 реальних модалок Кімнати 1 (garland/drawer/clock/
      elf-board/radio) + 5 модалок Кімнати 2 (5C–5D: conveyor/pneumatic-send/
-     garage-door/letter-archive/pneumatic-receive) — заголовок з label-а
-     хотспота поточної сцени (modalTitle()); решта 4 типи — тестова модалка
-     (Кімната 3, Етап 6). -->
+     garage-door/letter-archive/pneumatic-receive) + 2 модалки Кімнати 3
+     (6C: sleigh-dashboard/launch) — заголовок з label-а хотспота поточної
+     сцени (modalTitle()); решта 2 типи — тестова модалка (частина D). -->
 @switch (activeModal()) {
   @case (null) {
     <!-- Модалку не відкрито. -->
@@ -96,13 +96,26 @@
       <app-pneumatic-receive-modal />
     </app-puzzle-modal-wrapper>
   }
+  <!-- Кімната 3 (Етап 6C): панель приладів і навігатор — P1; ПУСК — обидві
+       ролі (заголовок «Кнопка ПУСК» — label-и хотспотів обох сцен К3).
+       temporary — частина D підключить P2-модалки (generator/weather-radar). -->
+  @case ('sleigh-dashboard') {
+    <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
+      <app-sleigh-dashboard-modal />
+    </app-puzzle-modal-wrapper>
+  }
+  @case ('launch') {
+    <app-puzzle-modal-wrapper [title]="modalTitle()" (closed)="closeModal()">
+      <app-launch-modal />
+    </app-puzzle-modal-wrapper>
+  }
   @default {
     <app-puzzle-modal-wrapper [title]="testModalTitle()" (closed)="closeModal()">
       <p class="text-sm text-snow-300">
-        Це універсальна тестова модалка Етапу 3: вона відкривається кліком по
-        будь-якій зоні сцени (і тригером «Тестова модалка» в ?debug=true).
-        Реальні модалки Кімнат 1–2 підключено (Етапи 4–5); решта 4 типи —
-        Кімната 3 (Етап 6).
+        Це універсальна тестова модалка Етапу 3: вона відкривається, якщо для
+        типу модалки немає реальної. Реальні модалки Кімнат 1–2 підключено
+        (Етапи 4–5) + sleigh-dashboard і launch Кімнати 3 (6C); решта 2
+        типи (generator/weather-radar) — частина D Етапу 6.
       </p>
       <!-- Інтерактиви для перевірки фокус-пастки: Tab — цикл усередині модалки. -->
       <div class="mt-4 space-y-3">

@@ -14,8 +14,10 @@ import { GarageDoorModalComponent } from '../../puzzles/room2/garage-door-modal/
 import { LetterArchiveModalComponent } from '../../puzzles/room2/letter-archive-modal/letter-archive-modal.component';
 import { PneumaticReceiveModalComponent } from '../../puzzles/room2/pneumatic-receive-modal/pneumatic-receive-modal.component';
 import { PneumaticSendModalComponent } from '../../puzzles/room2/pneumatic-send-modal/pneumatic-send-modal.component';
+import { GeneratorModalComponent } from '../../puzzles/room3/generator-modal/generator-modal.component';
 import { LaunchModalComponent } from '../../puzzles/room3/launch-modal/launch-modal.component';
 import { SleighDashboardModalComponent } from '../../puzzles/room3/sleigh-dashboard-modal/sleigh-dashboard-modal.component';
+import { WeatherRadarModalComponent } from '../../puzzles/room3/weather-radar-modal/weather-radar-modal.component';
 import { FeedbackToastComponent } from '../feedback-toast/feedback-toast.component';
 import { HudBarComponent } from '../hud-bar/hud-bar.component';
 import { PuzzleModalWrapperComponent } from '../puzzle-modal-wrapper/puzzle-modal-wrapper.component';
@@ -27,9 +29,10 @@ import { RoomStageComponent } from '../room-stage/room-stage.component';
  * та тост фідбеку; тримає activeModal і рендерить модалку відповідного типу.
  * Усі 5 модалок Кімнати 1 підключено (4C: garland/drawer/clock; 4D:
  * elf-board/radio) + 5 модалок Кімнати 2 (5C: P1 conveyor/pneumatic-send/
- * garage-door; 5D: P2 letter-archive/pneumatic-receive) + 2 модалки Кімнати 3
- * (6C: P1 sleigh-dashboard; launch — обидві ролі); решта 2 типи
- * (generator/weather-radar) — тестова модалка (частина D Етапу 6).
+ * garage-door; 5D: P2 letter-archive/pneumatic-receive) + 4 модалки Кімнати 3
+ * (6C: P1 sleigh-dashboard, launch — обидві ролі; 6D: P2 generator/
+ * weather-radar) — усі 14 типів ModalType мають реальні модалки;
+ * @default — safety net.
  * Застаріла модалка закривається при зміні кімнати або завершенні гри (4E).
  * У режимі ?debug=true — два тестові тригери (тост і модалка).
  * Жодного звуку (Етап 7).
@@ -55,6 +58,8 @@ import { RoomStageComponent } from '../room-stage/room-stage.component';
     PneumaticReceiveModalComponent,
     SleighDashboardModalComponent,
     LaunchModalComponent,
+    GeneratorModalComponent,
+    WeatherRadarModalComponent,
   ],
 })
 export class GameContainerComponent {
@@ -64,9 +69,9 @@ export class GameContainerComponent {
   /** Режим калібрування/тесту ?debug=true (як у RoomStageComponent). */
   protected readonly isDebug: boolean;
 
-  /** Поточна модалка (null — немає). Реальні: 5 модалок Кімнати 1 (4C–4D)
-   *  + 5 модалок Кімнати 2 (5C–5D) + 2 модалки Кімнати 3 (6C); решта 2
-   *  типи — тестова модалка (частина D Етапу 6). */
+  /** Поточна модалка (null — немає). Реальні: усі 14 типів ModalType —
+   *  5 модалок Кімнати 1 (4C–4D) + 5 модалок Кімнати 2 (5C–5D) + 4 модалки
+   *  Кімнати 3 (6C–6D). */
   protected readonly activeModal = signal<ModalType | null>(null);
 
   /** Останній побачений індекс кімнати — для виявлення зміни кімнати (4E). */

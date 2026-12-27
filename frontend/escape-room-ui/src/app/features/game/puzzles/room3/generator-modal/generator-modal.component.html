@@ -1,0 +1,28 @@
+<!-- 4 тумблери-кнопки «УВІМК»/«ВИМК» (стан — room3.generatorSwitches,
+     кількість — зі стану). Нумерація 1..4 — як тост сервера «Тумблер N
+     перемкнуто.» (контракт §5). Клік по кожному → R3_TOGGLE_SWITCH { index };
+     фідбек — через тост. Жодних додаткових шкал (канон 6.3.2): результат
+     P2 бачить на радарі, а P1 — на панелі приладів. -->
+<div class="grid gap-2">
+  @for (on of switches(); track $index) {
+    <div
+      class="flex items-center justify-between gap-3 rounded-xl border border-night-700 bg-night-900 px-3 py-2.5"
+    >
+      <p class="text-sm font-semibold text-snow-300">Тумблер {{ $index + 1 }}</p>
+      <button
+        type="button"
+        (click)="toggle($index)"
+        [attr.aria-pressed]="on"
+        [attr.aria-label]="ariaLabel($index, on)"
+        class="w-24 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+        [class]="
+          on
+            ? 'border-pine-500/70 bg-pine-800 text-snow-100'
+            : 'border-night-700 bg-night-800 text-snow-300 hover:border-gold-500/60 hover:text-snow-100'
+        "
+      >
+        {{ on ? 'УВІМК' : 'ВИМК' }}
+      </button>
+    </div>
+  }
+</div>

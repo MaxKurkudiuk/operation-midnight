@@ -58,9 +58,8 @@ export class RoomStageComponent {
   // ─── Мапа «вирішено» (RoomStateDto) ───────────────────────────────────────────
 
   /**
-   * Мапа «hotspot.id → boolean» з RoomStateDto. Кімната 1 (4C–4D) і Кімната 2
-   * (5C–5D) підтверджені реальними прапорцями стану; Кімната 3 — уточнюється
-   * на Етапі 6 (там з'являться реальні модалки).
+   * Мапа «hotspot.id → boolean» з RoomStateDto. Кімната 1 (4C–4D), Кімната 2
+   * (5C–5D) і Кімната 3 (6C–6D) — усі підтверджені реальними прапорцями стану.
    */
   private readonly solvedMap = computed<Record<string, boolean>>(() => {
     const state = this.hub.roomState();
@@ -80,7 +79,11 @@ export class RoomStageComponent {
       // Каталог листів — довідник, а не загадка (завжди false).
       'room2-p2-letter-archive': false,
       'room2-p2-pneumatic-receive': state.room2.isPackageOpened,
-      // Кімната 3: кабіна санчат / метеостанція (попередньо — Етап 6)
+      // Кімната 3: кабіна санчат / метеостанція (прапорці підтверджені 6D):
+      // dashboard ← isCoordinatesSolved; power-generator ← isPowerBalanced;
+      // weather-radar — довідковий екран (завжди false); launch — кнопка, а
+      // не загадка (false; на Won/Lost сцену все одно накриває екран
+      // завершення).
       'room3-p1-sleigh-dashboard': state.room3.isCoordinatesSolved,
       'room3-p1-launch': false,
       'room3-p2-power-generator': state.room3.isPowerBalanced,

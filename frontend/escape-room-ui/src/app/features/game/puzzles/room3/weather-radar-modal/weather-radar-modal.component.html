@@ -1,0 +1,36 @@
+<!-- Гейт (канон Етапу Б): немає живлення — радар молчить. -->
+@if (!isPowerBalanced()) {
+  <p
+    class="rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-2 text-sm text-gold-300"
+  >
+    Немає живлення від генератора.
+  </p>
+} @else {
+  <!-- Стилізований екран радара: кільця та перехрестя — токени @theme
+       (pine на night). Код маршруту «NP-90-24» — константа відображення з
+       контракту §6 (у стані лише прапорець isPowerBalanced, сервер код не
+       передає — патерн перфокарти «2027» у pneumatic-receive-modal). -->
+  <div
+    class="relative mx-auto aspect-square w-48 rounded-full border-2 border-pine-500/40 bg-night-950"
+    role="img"
+    aria-label="Радар показав маршрут: NP-90-24"
+  >
+    <div class="absolute inset-[14%] rounded-full border border-pine-500/30" aria-hidden="true"></div>
+    <div class="absolute inset-[28%] rounded-full border border-pine-500/20" aria-hidden="true"></div>
+    <div class="absolute top-1/2 right-3 left-3 h-px -translate-y-1/2 bg-pine-500/20" aria-hidden="true"></div>
+    <div class="absolute top-3 bottom-3 left-1/2 w-px -translate-x-1/2 bg-pine-500/20" aria-hidden="true"></div>
+    <div class="absolute inset-0 flex items-center justify-center">
+      <p
+        class="rounded-lg bg-night-900/85 px-3 py-1 font-mono text-xl font-bold tracking-widest text-gold-300"
+      >
+        NP-90-24
+      </p>
+    </div>
+  </div>
+
+  <!-- Підказка: код диктує напарнику (ввічлива форма — як у
+       pneumatic-receive-modal; UI-текст у контракті відсутній). -->
+  <p class="mt-3 text-center text-sm text-snow-300">
+    Продиктуйте код напарнику — він введе його в навігатор.
+  </p>
+}

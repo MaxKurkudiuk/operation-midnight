@@ -1,0 +1,61 @@
+<!-- Екран завершення гри (Етап 6E, канон 6.3.5): накриває сцену при Won/Lost
+     (z-40; тост z-[60] — зверху; модалки при Won/Lost закриває effect 4E —
+     з z-50 конфлікту немає). Центрування через m-auto на самій картці —
+     патерн puzzle-modal-wrapper після 294f8f8 (верх досяжний і на низьких
+     екранах). -->
+@if (finishedStatus(); as status) {
+  <div
+    class="fixed inset-0 z-40 flex overflow-y-auto bg-night-950/70 px-4 py-8 backdrop-blur-sm"
+  >
+    <section
+      class="m-auto w-full max-w-sm rounded-2xl border border-night-700 bg-night-800 p-6 text-center shadow-2xl"
+      aria-label="Результат гри"
+    >
+      @if (status === 'Won') {
+        <!-- Перемога: святковий екран + витрачений час із замороженого
+             elapsedSeconds (контракт §4 — НЕ 30:00 − remainingSeconds).
+             Оздоба — «лампочки» гірлянди (декор, aria-hidden; токени
+             @theme berry/gold/pine). -->
+        <div class="flex items-center justify-center gap-2" aria-hidden="true">
+          <span class="h-2 w-2 rotate-45 rounded-[2px] bg-berry-400/80"></span>
+          <span class="h-2.5 w-2.5 rotate-45 rounded-[2px] bg-gold-400"></span>
+          <span class="h-2 w-2 rotate-45 rounded-[2px] bg-pine-500"></span>
+          <span class="h-2.5 w-2.5 rotate-45 rounded-[2px] bg-gold-400"></span>
+          <span class="h-2 w-2 rotate-45 rounded-[2px] bg-berry-400/80"></span>
+        </div>
+        <h2 class="mt-3 text-2xl font-bold text-gold-300">Санчата злітають!</h2>
+        <p class="mt-3 text-sm text-snow-300">
+          Витрачено:
+          <span class="font-mono text-base font-semibold text-snow-100">{{ elapsedLabel() }}</span>
+        </p>
+        <button
+          type="button"
+          (click)="backToLobby()"
+          aria-label="Повернутися в головне меню"
+          class="mt-5 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+        >
+          Повернутися в головне меню
+        </button>
+      } @else {
+        <!-- Поразка: час вийшов (GameTimerWorker → Lost; FinishedAtUtc =
+             EndsAtUtc, контракт §4). Оздоба — приглушені «сніжинки». -->
+        <div class="flex items-center justify-center gap-2" aria-hidden="true">
+          <span class="h-1.5 w-1.5 rounded-full bg-night-700"></span>
+          <span class="h-2 w-2 rounded-full bg-night-700"></span>
+          <span class="h-1.5 w-1.5 rounded-full bg-night-700"></span>
+        </div>
+        <h2 class="mt-3 text-xl font-bold text-berry-400">
+          Куранти пробили північ, санчата не встигли злетіти.
+        </h2>
+        <button
+          type="button"
+          (click)="backToLobby()"
+          aria-label="Спробувати ще раз"
+          class="mt-5 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+        >
+          Спробувати ще раз
+        </button>
+      }
+    </section>
+  </div>
+}

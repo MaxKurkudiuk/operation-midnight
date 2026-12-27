@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { ModalType } from '../../../../core/models/hotspot.models';
 import { GameHubService } from '../../../../core/services/game-hub.service';
-import { formatMMSS } from '../../../../core/utils/time';
 import { getScene } from '../../config/rooms.config';
 import { ClockModalComponent } from '../../puzzles/room1/clock-modal/clock-modal.component';
 import { DrawerModalComponent } from '../../puzzles/room1/drawer-modal/drawer-modal.component';
@@ -19,22 +18,25 @@ import { LaunchModalComponent } from '../../puzzles/room3/launch-modal/launch-mo
 import { SleighDashboardModalComponent } from '../../puzzles/room3/sleigh-dashboard-modal/sleigh-dashboard-modal.component';
 import { WeatherRadarModalComponent } from '../../puzzles/room3/weather-radar-modal/weather-radar-modal.component';
 import { FeedbackToastComponent } from '../feedback-toast/feedback-toast.component';
+import { GameOverScreenComponent } from '../game-over-screen/game-over-screen.component';
 import { HudBarComponent } from '../hud-bar/hud-bar.component';
 import { PuzzleModalWrapperComponent } from '../puzzle-modal-wrapper/puzzle-modal-wrapper.component';
 import { RoomStageComponent } from '../room-stage/room-stage.component';
 
 /**
  * Головний контейнер ігрового екрана (крок 3.4 Етапу 3, крок 4.3 Етапу 4,
- * інтеграція Етапу 4 — частина E): об'єднує HUD-панель, 2D-сцену з хотспотами
- * та тост фідбеку; тримає activeModal і рендерить модалку відповідного типу.
+ * інтеграція Етапу 4 — частина E, Етап 6 — частина E): об'єднує HUD-панель,
+ * 2D-сцену з хотспотами, тост фідбеку та екран завершення гри (6E); тримає
+ * activeModal і рендерить модалку відповідного типу.
  * Усі 5 модалок Кімнати 1 підключено (4C: garland/drawer/clock; 4D:
  * elf-board/radio) + 5 модалок Кімнати 2 (5C: P1 conveyor/pneumatic-send/
  * garage-door; 5D: P2 letter-archive/pneumatic-receive) + 4 модалки Кімнати 3
  * (6C: P1 sleigh-dashboard, launch — обидві ролі; 6D: P2 generator/
  * weather-radar) — усі 14 типів ModalType мають реальні модалки;
- * @default — safety net.
- * Застаріла модалка закривається при зміні кімнати або завершенні гри (4E).
- * У режимі ?debug=true — два тестові тригери (тост і модалка).
+ * @default — safety net (у нормальному потоці недосяжний).
+ * Застаріла модалка закривається при зміні кімнати або завершенні гри (4E);
+ * на Won/Lost сцену додатково накриває GameOverScreenComponent (6E).
+ * У режимі ?debug=true — два тестові тригери (тост і реальна launch-модалка).
  * Жодного звуку (Етап 7).
  */
 @Component({
@@ -45,6 +47,7 @@ import { RoomStageComponent } from '../room-stage/room-stage.component';
     HudBarComponent,
     RoomStageComponent,
     FeedbackToastComponent,
+    GameOverScreenComponent,
     PuzzleModalWrapperComponent,
     GarlandModalComponent,
     DrawerModalComponent,
@@ -63,7 +66,7 @@ import { RoomStageComponent } from '../room-stage/room-stage.component';
   ],
 })
 export class GameContainerComponent {
-  protected readonly hub = inject(GameHubService);
+  private readonly hub = inject(GameHubService);
   private readonly document = inject(DOCUMENT);
 
   /** Режим калібрування/тесту ?debug=true (як у RoomStageComponent). */
@@ -84,8 +87,9 @@ export class GameContainerComponent {
     // Скидання застарілої модалки при зміні кімнати/стану (Етап 4E, універсальне
     // для всіх переходів): якщо currentRoomIndex ЗМІНИВСЯ (переходи відбуваються
     // просто під час гри — isClockSolved → Кімната 2, R2_UNLOCK_GARAGE → Кімната 3)
-    // або status !== 'InProgress' (у т.ч. null після leaveRoom) — активну модалку
-    // закрито. Інакше модалка попередньої кімнати лишилась би відкритою поверх
+    // або status !== 'InProgress' (у т.ч. Won/Lost — екран завершення 6E
+    // накриває сцену, і null після leaveRoom) — активну модалку закрито.
+    // Інакше модалка попередньої кімнати лишилась би відкритою поверх
     // наступної.
     effect(() => {
       const state = this.hub.roomState();
@@ -131,30 +135,6 @@ export class GameContainerComponent {
     return 'Тестова модалка: ' + (this.activeModal() ?? '');
   }
 
-  // ─── Кінець гри (мінімальний блок; повний GameOverScreen — Етап 6) ───────────
-
-  /** 'Won' | 'Lost' — або null, якщо гра ще триває. */
-  protected readonly finishedStatus = computed<'Won' | 'Lost' | null>(() => {
-    const status = this.hub.roomState()?.status;
-    return status === 'Won' || status === 'Lost' ? status : null;
-  });
-
-  protected readonly finishedLabel = computed(() => {
-    switch (this.finishedStatus()) {
-      case 'Won':
-        return 'Гру завершено: перемогу здобуто!';
-      case 'Lost':
-        return 'Гру завершено: час вийшов.';
-      default:
-        return '';
-    }
-  });
-
-  /** Витрачений час — з elapsedSeconds (час заморожений на сервері, контракт §4). */
-  protected readonly elapsedLabel = computed(() =>
-    formatMMSS(this.hub.roomState()?.elapsedSeconds ?? 0),
-  );
-
   // ─── Тестові тригери ?debug=true ─────────────────────────────────────────────
 
   /** «Тестовий тост»: тестовий ActionFeedbackDto кладе в hub.lastFeedback. */
@@ -162,7 +142,9 @@ export class GameContainerComponent {
     this.hub.setDebugFeedback();
   }
 
-  /** «Тестова модалка»: ставить довільний modalType для перевірки обгортки. */
+  /** «Тестова модалка» (6E): відкриває РЕАЛЬНУ 'launch'-модалку — усі 14
+   *  типів ModalType покриті реальними модалками; раніше (Етап 3) — тестова
+   *  обгортка. */
   protected showTestModal(): void {
     this.activeModal.set('launch');
   }

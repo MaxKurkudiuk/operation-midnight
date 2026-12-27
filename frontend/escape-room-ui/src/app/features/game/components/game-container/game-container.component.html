@@ -1,10 +1,12 @@
 <!-- Ігровий екран (крок 3.4 Етапу 3): HUD + 2D-сцена + тост фідбеку + модальна
-     обгортка. Замінює заглушку Етапу 2 та тимчасові монітори частин B/C. -->
+     обгортка + екран завершення гри (6E). Замінює заглушку Етапу 2 та
+     тимчасові монітори частин B/C. -->
 <div class="flex min-h-screen flex-col bg-night-900 text-snow-100">
   <app-hud-bar />
 
   <main class="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-6">
-    <!-- Тестові тригери ?debug=true: перевірка тосту й модалки без дій гравця. -->
+    <!-- Тестові тригери ?debug=true: тост і РЕАЛЬНА 'launch'-модалка (6E) —
+         перевірка без дій гравця. -->
     @if (isDebug) {
       <div
         class="flex flex-wrap items-center justify-center gap-2 rounded-lg border border-berry-400/50 bg-night-800/80 px-3 py-2 text-xs"
@@ -163,33 +165,7 @@
   }
 }
 
-<!-- Кінець гри: мінімальний блок (статус + витрачений час + повернення в лобі;
-     повний GameOverScreenComponent — Етап 6). -->
-@if (finishedStatus(); as status) {
-  <div
-    class="fixed inset-0 z-40 flex items-center justify-center bg-night-950/70 px-4 backdrop-blur-sm"
-  >
-    <section
-      class="w-full max-w-sm rounded-2xl border border-night-700 bg-night-800 p-6 text-center shadow-2xl"
-      aria-label="Результат гри"
-    >
-      <h2
-        class="text-xl font-bold"
-        [class]="status === 'Won' ? 'text-gold-300' : 'text-berry-400'"
-      >
-        {{ finishedLabel() }}
-      </h2>
-      <p class="mt-3 text-sm text-snow-300">
-        Витрачено:
-        <span class="font-mono font-semibold text-snow-100">{{ elapsedLabel() }}</span>
-      </p>
-      <button
-        type="button"
-        (click)="hub.leaveRoom()"
-        class="mt-5 w-full rounded-lg bg-gold-500/15 px-4 py-2 text-sm font-semibold text-gold-300 transition-colors hover:bg-gold-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
-      >
-        Повернутись у лобі
-      </button>
-    </section>
-  </div>
-}
+<!-- Екран завершення гри (6E): на Won/Lost накриває сцену — святковий
+     екран перемоги з витраченим часом (заморожений elapsedSeconds) або
+     повідомлення поразки; обидві кнопки → лобі. -->
+<app-game-over-screen />

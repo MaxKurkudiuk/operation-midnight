@@ -1,0 +1,15 @@
+services:
+  api:
+    build:
+      context: ./backend/OperationMidnight.Api
+    expose:
+      - "8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+  web:
+    build:
+      context: ./frontend/escape-room-ui
+    ports:
+      - "8080:80"
+    depends_on:
+      - api

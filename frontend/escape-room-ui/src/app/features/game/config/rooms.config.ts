@@ -20,7 +20,7 @@ export const ROOM_SCENES: SceneTable = {
   // ─── Кімната 1: Вітальня / Комора ельфів ──────────────────────────────────
   1: {
     Player1: {
-      background: 'assets/rooms/room1-p1.svg',
+      background: 'assets/rooms/room1-p1.jpg',
       title: 'Кімната 1: Вітальня біля каміна',
       hotspots: [
         {
@@ -53,7 +53,7 @@ export const ROOM_SCENES: SceneTable = {
       ],
     },
     Player2: {
-      background: 'assets/rooms/room1-p2.svg',
+      background: 'assets/rooms/room1-p2.jpg',
       title: 'Кімната 1: Комора ельфів',
       hotspots: [
         {
@@ -81,7 +81,7 @@ export const ROOM_SCENES: SceneTable = {
   // ─── Кімната 2: Пакувальний пульт / Архів листів ──────────────────────────
   2: {
     Player1: {
-      background: 'assets/rooms/room2-p1.svg',
+      background: 'assets/rooms/room2-p1.jpg',
       title: 'Кімната 2: Пакувальний пульт',
       hotspots: [
         {
@@ -114,7 +114,7 @@ export const ROOM_SCENES: SceneTable = {
       ],
     },
     Player2: {
-      background: 'assets/rooms/room2-p2.svg',
+      background: 'assets/rooms/room2-p2.jpg',
       title: 'Кімната 2: Архів листів',
       hotspots: [
         {
@@ -142,7 +142,7 @@ export const ROOM_SCENES: SceneTable = {
   // ─── Кімната 3: Кабіна санчат / Метеостанція ──────────────────────────────
   3: {
     Player1: {
-      background: 'assets/rooms/room3-p1.svg',
+      background: 'assets/rooms/room3-p1.jpg',
       title: 'Кімната 3: Кабіна санчат',
       hotspots: [
         {
@@ -166,7 +166,7 @@ export const ROOM_SCENES: SceneTable = {
       ],
     },
     Player2: {
-      background: 'assets/rooms/room3-p2.svg',
+      background: 'assets/rooms/room3-p2.jpg',
       title: 'Кімната 3: Метеостанція',
       hotspots: [
         {

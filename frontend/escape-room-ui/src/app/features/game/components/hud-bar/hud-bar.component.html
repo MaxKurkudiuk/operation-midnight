@@ -40,6 +40,18 @@
       </span>
     }
 
+    <!-- Mute (крок 7.3 Етапу 7): іконки 🔊/🔇 задані каноном — виняток зі
+         стилю проєкту без емодзі; стан переживає перезавантаження (localStorage). -->
+    <button
+      type="button"
+      (click)="sound.toggleMute()"
+      [attr.aria-label]="sound.muted() ? 'Увімкнути звук' : 'Вимкнути звук'"
+      [attr.aria-pressed]="sound.muted()"
+      class="rounded-lg border border-night-700 px-2.5 py-1 text-sm text-snow-300 transition-colors hover:border-gold-500/60 hover:text-gold-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
+    >
+      {{ sound.muted() ? '🔇' : '🔊' }}
+    </button>
+
     <button
       type="button"
       (click)="toggleNotes()"

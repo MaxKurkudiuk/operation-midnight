@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GameHubService } from '../../../../core/services/game-hub.service';
+import { SoundService } from '../../../../core/services/sound.service';
 import { formatMMSS } from '../../../../core/utils/time';
 import { getScene } from '../../config/rooms.config';
 
 /**
  * Верхня панель HUD (крок 3.2 Етапу 3): зліва — кімната і роль, по центру —
- * локальний таймер MM:SS, справа — статус партнера, спільні нотатки та вихід.
- * Уся гра-стан — лише через сигнали GameHubService; жодних дій і звуку (Етап 7).
+ * локальний таймер MM:SS, справа — статус партнера, Mute (крок 7.3 Етапу 7),
+ * спільні нотатки та вихід. Уся гра-стан — лише через сигнали GameHubService.
  */
 @Component({
   selector: 'app-hud-bar',
@@ -15,6 +16,7 @@ import { getScene } from '../../config/rooms.config';
 })
 export class HudBarComponent {
   protected readonly hub = inject(GameHubService);
+  protected readonly sound = inject(SoundService);
 
   // ─── Кімната і роль (зліва) ──────────────────────────────────────────────────
 

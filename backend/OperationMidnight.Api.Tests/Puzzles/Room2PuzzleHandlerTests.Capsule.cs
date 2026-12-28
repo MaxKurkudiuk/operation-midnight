@@ -102,14 +102,15 @@ public partial class Room2PuzzleHandlerTests
     public void OpenPackage_AfterSent_OpensAndAddsNote()
     {
         var room = RoomWithSentCapsule();
+        var code = room.Room2.GarageCode!; // випадковий на кожну гру (§6)
 
         var result = Act(room, Open, PlayerRole.Player2);
 
         Assert.True(result.Caller.Success);
-        Assert.Equal("У капсулі перфокарта: код від гаража 2027.", result.Caller.Message);
+        Assert.Equal($"У капсулі перфокарта: код від гаража {code}.", result.Caller.Message);
         Assert.Equal("success", result.Caller.Sound);
         Assert.True(room.Room2.IsPackageOpened);
-        Assert.Equal(new[] { CapsuleNote }, room.SharedNotes);
+        Assert.Equal(new[] { CapsuleNote(code) }, room.SharedNotes);
     }
 
     [Fact]
@@ -118,11 +119,12 @@ public partial class Room2PuzzleHandlerTests
         // Повтор без звуку: текст той самий, що й перше відкриття; нотатка
         // додається лише один раз.
         var room = RoomWithOpenedCapsule();
+        var code = room.Room2.GarageCode!;
 
         var repeat = Act(room, Open, PlayerRole.Player2);
 
         Assert.True(repeat.Caller.Success);
-        Assert.Equal("У капсулі перфокарта: код від гаража 2027.", repeat.Caller.Message);
+        Assert.Equal($"У капсулі перфокарта: код від гаража {code}.", repeat.Caller.Message);
         Assert.Null(repeat.Caller.Sound);
         Assert.True(room.Room2.IsPackageOpened);
         Assert.Single(room.SharedNotes);

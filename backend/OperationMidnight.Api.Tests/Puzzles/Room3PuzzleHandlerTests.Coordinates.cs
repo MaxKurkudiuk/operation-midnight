@@ -70,6 +70,39 @@ public partial class Room3PuzzleHandlerTests
     }
 
     [Fact]
+    public void SetCoordinates_CustomRoomCode_SolvesWithDynamicMessage()
+    {
+        // Код маршруту — випадковий на кожну гру (§6): кімната з власним кодом
+        // вирішується саме ним; текст — з кодом кімнати.
+        var room = PoweredRoom();
+        room.Room3.CoordinatesCode = "AB-12-34";
+
+        var result = Act(room, Coordinates, PlayerRole.Player1, "{\"code\":\"ab-12-34\"}");
+
+        Assert.True(result.Caller.Success);
+        Assert.Equal("Маршрут прокладено: AB-12-34!", result.Caller.Message);
+        Assert.Equal("AB1234", room.Room3.EnteredCoordinates);
+        Assert.True(room.Room3.IsCoordinatesSolved);
+    }
+
+    [Fact]
+    public void SetCoordinates_EmptyRoomCode_DefensiveNoMatch()
+    {
+        // Захисна гілка хендлера: порожній код кімнати (неможливий у реальній
+        // грі — його ставиться фабрика CreateRoom3State) → жоден ввід не
+        // збігається, лише «Маршрут не знайдено.».
+        var room = PoweredRoom();
+        room.Room3.CoordinatesCode = "";
+
+        var result = Act(room, Coordinates, PlayerRole.Player1, "{\"code\":\"NP-90-24\"}");
+
+        Assert.False(result.Caller.Success);
+        Assert.Equal("Маршрут не знайдено.", result.Caller.Message);
+        Assert.Equal("NP9024", room.Room3.EnteredCoordinates);
+        Assert.False(room.Room3.IsCoordinatesSolved);
+    }
+
+    [Fact]
     public void SetCoordinates_AfterSolved_InfoWithoutChanges()
     {
         var room = ReadyRoom();

@@ -98,7 +98,7 @@ public class RoomStateProjectorTests
         var room = CreateTimedRoom(GameStatus.InProgress);
         room.CurrentRoomIndex = 2;
         room.Room1.GarlandSequence.Add("Red");
-        room.AddSharedNote("Радіо 104.5 FM: куранти пробили 03:45");
+        room.AddSharedNote(GameRules.RadioSolvedNote(98.5, "03:45"));
 
         var dto = RoomStateProjector.ToDto(room, ReferenceUtc);
         var json = JsonSerializer.Serialize(dto, new JsonSerializerOptions
@@ -114,6 +114,10 @@ public class RoomStateProjectorTests
         Assert.Contains("\"player1\":{\"name\":\"Ніколь\",\"isConnected\":true}", json);
         Assert.Contains("\"player2\":{\"name\":\"Максим\",\"isConnected\":false}", json);
         Assert.Contains("\"garlandSequence\":[\"Red\"]", json);
+        Assert.Contains("\"garlandReference\":[\"Red\",\"Blue\",\"Yellow\",\"Green\",\"Red\"]", json);
+        Assert.Contains("\"radioTargetFrequency\":null", json); // до isDrawerOpen — null (§4)
+        Assert.Contains("\"clockTarget\":null", json); // до isRadioSolved — null (§4)
+        Assert.Contains("\"garageCode\":null", json); // до R2_OPEN_PACKAGE — null (§4)
         Assert.Contains("\"player1LaunchPressed\":false", json);
 
         var lower = json.ToLowerInvariant();
@@ -179,5 +183,41 @@ public class RoomStateProjectorTests
 
         Assert.NotNull(dto.Player1);
         Assert.Null(dto.Player2);
+    }
+
+    [Fact]
+    public void Dto_RandomValues_GatedByReveal_AlwaysSentOtherwise()
+    {
+        // §4: radioTargetFrequency — null до isDrawerOpen; clockTarget — null
+        // до isRadioSolved; garageCode — null до R2_OPEN_PACKAGE;
+        // garlandReference/coordinatesCode/межі живлення — завжди у DTO
+        // (їх читають дошка, радар і панель приладів).
+        var room = CreateTimedRoom(GameStatus.InProgress);
+        room.Room1 = GameRules.CreateRoom1State();
+        room.Room2 = GameRules.CreateRoom2State();
+        room.Room3 = GameRules.CreateRoom3State();
+
+        var before = RoomStateProjector.ToDto(room, ReferenceUtc);
+        Assert.Null(before.Room1.RadioTargetFrequency);
+        Assert.Null(before.Room1.ClockTarget);
+        Assert.Null(before.Room2.GarageCode);
+        Assert.Equal(GameRules.GarlandLength, before.Room1.GarlandReference.Count);
+        Assert.Matches("^[A-Z]{2}-[0-9]{2}-[0-9]{2}$", before.Room3.CoordinatesCode);
+        Assert.Equal(room.Room3.PowerTempMin, before.Room3.PowerTempMin);
+        Assert.Equal(room.Room3.PowerTempMax, before.Room3.PowerTempMax);
+        Assert.Equal(room.Room3.PowerVoltageMin, before.Room3.PowerVoltageMin);
+        Assert.Equal(room.Room3.PowerVoltageMax, before.Room3.PowerVoltageMax);
+
+        room.Room1.IsDrawerOpen = true;
+        room.Room1.IsRadioSolved = true;
+        room.Room2.IsPackageOpened = true;
+
+        var after = RoomStateProjector.ToDto(room, ReferenceUtc);
+        Assert.Equal(room.Room1.RadioTargetFrequency, after.Room1.RadioTargetFrequency);
+        Assert.NotNull(after.Room1.RadioTargetFrequency);
+        Assert.Equal(room.Room1.ClockTarget, after.Room1.ClockTarget);
+        Assert.NotNull(after.Room1.ClockTarget);
+        Assert.Equal(room.Room2.GarageCode, after.Room2.GarageCode);
+        Assert.NotNull(after.Room2.GarageCode);
     }
 }

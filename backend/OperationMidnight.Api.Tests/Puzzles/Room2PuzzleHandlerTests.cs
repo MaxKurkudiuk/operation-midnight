@@ -23,7 +23,9 @@ public partial class Room2PuzzleHandlerTests
     private const string InvalidData = "Некоректні дані дії.";
     private const string UnknownAction = "Невідома дія.";
     private const string WrongRoomAction = "Ця дія зараз недоступна.";
-    private const string CapsuleNote = "Перфокарта з капсули: код від гаража 2027";
+
+    /// <summary>Нотатка капсули з кодом гаража кімнати (§6).</summary>
+    private static string CapsuleNote(string code) => $"Перфокарта з капсули: код від гаража {code}";
 
     private static readonly Room2PuzzleHandler Handler = new();
 
@@ -58,9 +60,9 @@ public partial class Room2PuzzleHandlerTests
         var room = NewRoom();
         var expected = new (string Name, string Ribbon, string Sticker)[]
         {
-            ("Оленка", "Red", "Snowflake"),
+            ("Марта", "Green", "Star"),
             ("Максим", "Gold", "Star"),
-            ("Софійка", "Green", "Tree"),
+            ("Тарас", "Red", "Tree"),
         };
 
         for (var i = 0; i < expected.Length; i++)
@@ -79,7 +81,7 @@ public partial class Room2PuzzleHandlerTests
     [Theory]
     [InlineData("{\"ribbonColor\":\"Gold\",\"stickerType\":\"Snowflake\"}")] // хибний бант
     [InlineData("{\"ribbonColor\":\"Red\",\"stickerType\":\"Star\"}")] // хибна наліпка
-    [InlineData("{\"ribbonColor\":\"Gold\",\"stickerType\":\"Tree\"}")] // переплутані: бант Максима + наліпка Софійки
+    [InlineData("{\"ribbonColor\":\"Gold\",\"stickerType\":\"Tree\"}")] // переплутані: бант Максима + наліпка Тараса
     public void PackGift_Mismatch_StateUnchangedWithError(string payloadJson)
     {
         var room = NewRoom();

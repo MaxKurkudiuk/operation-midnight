@@ -25,6 +25,9 @@ public partial class Room3PuzzleHandlerTests
     private const string UnknownAction = "Невідома дія.";
     private const string WrongRoomAction = "Ця дія зараз недоступна.";
 
+    /// <summary>Код маршруту тестової кімнати (формат «XX-NN-NN», §6).</summary>
+    private const string RouteCode = "NP-90-24";
+
     // Для дій без часу (тумблери, координати, ролі) достатньо системного
     // провайдера; «ПУСК» створює власний хендлер із FakeTimeProvider.
     private static readonly Room3PuzzleHandler Handler =
@@ -39,6 +42,8 @@ public partial class Room3PuzzleHandlerTests
             Status = GameStatus.InProgress,
             StartedAtUtc = started,
             EndsAtUtc = started.AddMinutes(30),
+            // Код маршруту — випадковий на кожну гру (§6); у тестах фіксований.
+            Room3 = new Room3State { CoordinatesCode = RouteCode },
         };
     }
 
@@ -59,7 +64,7 @@ public partial class Room3PuzzleHandlerTests
     private static GameRoom ReadyRoom()
     {
         var room = PoweredRoom();
-        room.Room3.EnteredCoordinates = GameRules.CoordinatesCode;
+        room.Room3.EnteredCoordinates = RouteCode.Replace("-", ""); // нормалізований ввід
         room.Room3.IsCoordinatesSolved = true;
         return room;
     }

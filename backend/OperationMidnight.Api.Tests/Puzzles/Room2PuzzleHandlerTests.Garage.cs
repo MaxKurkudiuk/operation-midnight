@@ -3,11 +3,14 @@ using OperationMidnight.Api.Models;
 namespace OperationMidnight.Api.Tests.Puzzles;
 
 /// <summary>Двері гаража (<c>R2_UNLOCK_GARAGE</c>, ActionContract.md §5):
-/// гейт <c>isPackageOpened</c>, код 2027 з <c>Trim()</c>, перехід у Кімнату 3,
-/// роль P1.</summary>
+/// гейт <c>isPackageOpened</c>, код кімнати (випадковий на кожну гру, §6) з
+/// <c>Trim()</c>, перехід у Кімнату 3, роль P1.</summary>
 public partial class Room2PuzzleHandlerTests
 {
     private const string GarageGate = "Замок не реагує. Схоже, потрібен код із капсули.";
+
+    /// <summary>Код, який гарантовано відрізняється від коду кімнати.</summary>
+    private static string WrongCode(string roomCode) => roomCode == "1111" ? "2222" : "1111";
 
     private static GameRoom RoomInRoom2()
     {
@@ -26,11 +29,12 @@ public partial class Room2PuzzleHandlerTests
     [Fact]
     public void UnlockGarage_CorrectCodeBeforeOpened_GateRejects()
     {
-        // Гейт передує порівнянню коду: навіть «2027» відхиляється, доки
-        // капсула не відкрита; CurrentRoomIndex не змінюється.
+        // Гейт передує порівнянню коду: навіть вірний код кімнати відхиляється,
+        // доки капсула не відкрита; CurrentRoomIndex не змінюється.
         var room = RoomInRoom2();
+        var code = room.Room2.GarageCode!;
 
-        var result = Act(room, Unlock, PlayerRole.Player1, "{\"code\":\"2027\"}");
+        var result = Act(room, Unlock, PlayerRole.Player1, $"{{\"code\":\"{code}\"}}");
 
         Assert.False(result.Caller.Success);
         Assert.Equal(GarageGate, result.Caller.Message);
@@ -42,8 +46,9 @@ public partial class Room2PuzzleHandlerTests
     public void UnlockGarage_AfterOpened_TrimmedCode_MovesToRoom3()
     {
         var room = RoomWithOpenedCapsuleInRoom2();
+        var code = room.Room2.GarageCode!;
 
-        var result = Act(room, Unlock, PlayerRole.Player1, "{\"code\":\" 2027 \"}");
+        var result = Act(room, Unlock, PlayerRole.Player1, $"{{\"code\":\" {code} \"}}");
 
         Assert.True(result.Caller.Success);
         Assert.Equal("Код прийнято! Двері гаража відчинено.", result.Caller.Message);
@@ -57,7 +62,8 @@ public partial class Room2PuzzleHandlerTests
     {
         var room = RoomWithOpenedCapsuleInRoom2();
 
-        var result = Act(room, Unlock, PlayerRole.Player1, "{\"code\":\"1234\"}");
+        var result = Act(room, Unlock, PlayerRole.Player1,
+            $"{{\"code\":\"{WrongCode(room.Room2.GarageCode!)}\"}}");
 
         Assert.False(result.Caller.Success);
         Assert.Equal("Невірний код.", result.Caller.Message);

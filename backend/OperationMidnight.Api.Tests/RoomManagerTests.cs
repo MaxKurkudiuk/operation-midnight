@@ -90,6 +90,30 @@ public class RoomManagerTests
         Assert.Equal(8, GameRules.LetterArchive.Count);
     }
 
+    [Fact]
+    public void CreateRoom_InitializesRandomizedPerGameValues()
+    {
+        // §6: на створення кімната отримує випадкові еталон гірлянди й ціль
+        // радіо, код гаража, варіант «зеленої зони» і код маршруту.
+        var manager = CreateManager();
+
+        var result = manager.CreateRoom("Створювач", "c1");
+
+        Assert.True(manager.TryGetRoom(result.RoomCode!, out var room));
+        Assert.Equal(GameRules.GarlandLength, room.Room1.GarlandReference.Count);
+        Assert.All(room.Room1.GarlandReference, color => Assert.Contains(color, GameRules.GarlandColors));
+        Assert.InRange(room.Room1.RadioTargetFrequency!.Value, 88.5, 100.0);
+        Assert.Matches("^[0-9]{2}:[0-9]{2}$", room.Room1.ClockTarget!);
+        var clockParts = room.Room1.ClockTarget!.Split(':');
+        Assert.InRange(int.Parse(clockParts[0]), 0, 23);
+        Assert.Contains(int.Parse(clockParts[1]), new[] { 0, 15, 30, 45 });
+        Assert.Matches("^[0-9]{4}$", room.Room2.GarageCode ?? "");
+        Assert.Matches("^[A-Z]{2}-[0-9]{2}-[0-9]{2}$", room.Room3.CoordinatesCode);
+        Assert.Contains(
+            (room.Room3.PowerTempMin, room.Room3.PowerTempMax, room.Room3.PowerVoltageMin, room.Room3.PowerVoltageMax),
+            PowerVariants.All.Select(v => (v.TempMin, v.TempMax, v.VoltageMin, v.VoltageMax)));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

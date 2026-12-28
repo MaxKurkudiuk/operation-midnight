@@ -63,6 +63,7 @@
 ├── AGENTS.md
 ├── README.md
 ├── docker-compose.yml
+├── scripts/                       # Скрипти запуску (тунель для гри через інтернет)
 ├── Docs/                          # План, контракт, етапи
 ├── backend/
 │   ├── OperationMidnight.Api/     # .NET 10 Web API + SignalR
@@ -108,6 +109,28 @@ npx ng serve
 3. Відкрий те саме посилання в іншому браузері чи вікні інкогніто, введи інше ім'я та приєднайся за кодом.
 4. Обидва гравці переходять на ігровий екран; таймер стартує в момент приєднання другого гравця. Перезавантаження сторінки повертає в кімнату (токен зберігається в `sessionStorage`).
 
+### 4. Гра через інтернет (MS Dev Tunnels)
+
+Бекенд уміє сам роздавати зібраний фронтенд (`Frontend:DistPath` в appsettings), тож уся гра хоститься на **одному порті** — зручно виносити її у мережу через тунель. Скрипт `scripts/run-tunnel.ps1` робить усе одним кроком:
+
+```powershell
+# один раз: установити CLI та увійти (відкриється браузер, MS/GitHub-акаунт)
+winget install Microsoft.devtunnel
+devtunnel user login
+
+# далі — одним кроком:
+pwsh -File scripts/run-tunnel.ps1
+```
+
+Скрипт за потреби збирає фронтенд (`npx ng build`; примусово — ключ `-RebuildFrontend`), піднімає бекенд на `http://localhost:5000` та хостить **постійний** тунель `operation-midnight` з anonymous-доступом. У консолі з'являється URL виду `https://<...>.devtunnels.ms` — **друзі відкривають його у звичайному браузері**, нічого встановлювати чи створювати акаунти не треба. Один гравець створює кімнату, другий приєднується за 4-літерним кодом. URL тунеля постійний — можна одразу зберегти в закладки. `Ctrl+C` зупиняє тунель і бекенд.
+
+Нюанси:
+
+- Скрипт працює в **Development**-оточенні → dev-методи хабу (`DevSetRoom`, `DevSetRemaining`) доступні й через тунель (вимагають код кімнати + playerToken). Для «бойового» режиму запускай бекенд у Production-оточенні.
+- Якщо порт 5000 зайнятий старою інстанцією бекенду, скрипт попередить і попросить її зупинити.
+- MS Dev Tunnels — public preview **без SLA**: якщо тунель одного дня перестане працювати, видали його (`devtunnel delete operation-midnight`) і запусти скрипт заново — URL відновиться.
+- SignalR автоматично впаде на long-polling, якщо websocket-з'єднання через тунель не встановиться — гравці навіть цього не помітять, ігровий процес не ламається.
+
 ---
 
 ## Конфігурація
@@ -123,6 +146,9 @@ npx ng serve
   },
   "Cors": {
     "AllowedOrigins": [ "http://localhost:4200" ]
+  },
+  "Frontend": {
+    "DistPath": "../../frontend/escape-room-ui/dist/escape-room-ui/browser"
   }
 }
 ```
@@ -133,6 +159,7 @@ npx ng serve
 | `Game:LaunchWindowSeconds` | Вікно одночасного натискання «ПУСК» двома гравцями, с | `3` |
 | `Game:RoomTtlHours` | Час життя неактивної кімнати в пам'яті, год | `2` |
 | `Cors:AllowedOrigins` | Дозволені origin-и (у dev не потрібні завдяки проксі) | `http://localhost:4200` |
+| `Frontend:DistPath` | Шлях до зібраного фронтенду, який бекенд роздає сам (якщо папки немає — блок пропускається; у Docker фронтенд роздає Nginx) | `../../frontend/escape-room-ui/dist/escape-room-ui/browser` |
 
 У Development доступні інструменти для ручного тестування (поза `Development` повертають «Невідома дія.»):
 - методи хабу `DevSetRoom(roomCode, playerToken, roomIndex)` і `DevSetRemaining(roomCode, playerToken, seconds)` — перехід одразу до потрібної кімнати / скорочення таймера;

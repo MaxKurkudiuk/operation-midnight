@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.FileProviders;
 using OperationMidnight.Api.Hubs;
 using OperationMidnight.Api.Puzzles;
 using OperationMidnight.Api.Services;
@@ -41,6 +42,32 @@ builder.Services.AddSingleton<IPuzzleHandler, Room3PuzzleHandler>();
 var app = builder.Build();
 
 app.UseCors("AllowFrontend");
+
+// Бекенд також роздає продакшн-білд фронтенду (Frontend:DistPath в appsettings):
+// вся гра на одному порті — це потрібно для локальної гри через тунель
+// (scripts/run-tunnel.ps1): same-origin, відносний /hubs/game працює, CORS не потрібен.
+// Якщо білда немає (напр. Docker-контейнер, де фронтенд роздає Nginx) — блок пропускається.
+var frontendDist = builder.Configuration["Frontend:DistPath"];
+PhysicalFileProvider? distProvider = null;
+if (!string.IsNullOrWhiteSpace(frontendDist))
+{
+    var distRoot = Path.IsPathRooted(frontendDist)
+        ? frontendDist
+        : Path.GetFullPath(frontendDist, builder.Environment.ContentRootPath);
+    if (Directory.Exists(distRoot))
+    {
+        distProvider = new PhysicalFileProvider(distRoot);
+        app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = distProvider });
+        app.UseStaticFiles(new StaticFileOptions { FileProvider = distProvider });
+    }
+}
+
 app.MapHub<GameHub>("/hubs/game");
+
+// SPA fallback: будь-який unmatched шлях (напр. deep-link ?room=КОД) — index.html.
+if (distProvider is not null)
+{
+    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = distProvider });
+}
 
 app.Run();

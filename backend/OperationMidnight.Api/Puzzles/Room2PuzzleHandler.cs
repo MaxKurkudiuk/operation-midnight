@@ -125,10 +125,17 @@ public sealed class Room2PuzzleHandler : IPuzzleHandler
 
         var state = room.Room2;
 
+        // Захист: код гаража гарантовано ставиться фабрикою CreateRoom2State
+        // (як захист від порожнього списку замовлень у PackGift).
+        if (state.GarageCode is not { } garageCode)
+        {
+            return Fail("Некоректні дані дії.");
+        }
+
         // Повтор без звуку: текст той самий, що й перше відкриття (план 5B).
         if (state.IsPackageOpened)
         {
-            return Info("У капсулі перфокарта: код від гаража 2027.");
+            return Info($"У капсулі перфокарта: код від гаража {garageCode}.");
         }
 
         if (!state.IsPackageSent)
@@ -137,9 +144,9 @@ public sealed class Room2PuzzleHandler : IPuzzleHandler
         }
 
         state.IsPackageOpened = true;
-        room.AddSharedNote(GameRules.GarageCodeNote);
+        room.AddSharedNote(GameRules.GarageCodeNote(garageCode));
         return new PuzzleResult(
-            new ActionFeedbackDto(true, "У капсулі перфокарта: код від гаража 2027.", "success"));
+            new ActionFeedbackDto(true, $"У капсулі перфокарта: код від гаража {garageCode}.", "success"));
     }
 
     private static PuzzleResult UnlockGarage(GameRoom room, PlayerRole role, JsonElement payload)
@@ -170,7 +177,9 @@ public sealed class Room2PuzzleHandler : IPuzzleHandler
                 new ActionFeedbackDto(false, "Замок не реагує. Схоже, потрібен код із капсули."));
         }
 
-        if (code.Trim() == GameRules.GarageCode)
+        // Код кімнати (випадковий на кожну гру, §6); відсутній код (захисна
+        // гілка — реальна кімната завжди має код від фабрики) → хибний ввід.
+        if (state.GarageCode is { } garageCode && string.Equals(code.Trim(), garageCode, StringComparison.Ordinal))
         {
             room.CurrentRoomIndex = 3; // перехід у Кімнату 3; стан кімнат не скидуємо
             return new PuzzleResult(

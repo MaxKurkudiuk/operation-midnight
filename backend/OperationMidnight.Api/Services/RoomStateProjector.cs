@@ -25,12 +25,19 @@ public static class RoomStateProjector
             SharedNotes = room.SharedNotes.ToArray(),
             Room1 = new Room1State
             {
+                GarlandReference = [.. room.Room1.GarlandReference],
                 GarlandSequence = [.. room.Room1.GarlandSequence],
                 IsGarlandSolved = room.Room1.IsGarlandSolved,
                 IsDrawerOpen = room.Room1.IsDrawerOpen,
                 RadioFrequency = room.Room1.RadioFrequency,
+                // Цільова частота «розкривається» разом із шухлядою (§4):
+                // до isDrawerOpen клієнт отримує null.
+                RadioTargetFrequency = room.Room1.IsDrawerOpen ? room.Room1.RadioTargetFrequency : null,
                 IsRadioSolved = room.Room1.IsRadioSolved,
                 ClockTime = room.Room1.ClockTime,
+                // Цільовий час курантів «розкривається» разом із вирішенням
+                // радіо (§4): до isRadioSolved клієнт отримує null.
+                ClockTarget = room.Room1.IsRadioSolved ? room.Room1.ClockTarget : null,
                 IsClockSolved = room.Room1.IsClockSolved,
             },
             Room2 = new Room2State
@@ -38,6 +45,9 @@ public static class RoomStateProjector
                 PackedGiftsCount = room.Room2.PackedGiftsCount,
                 IsPackageSent = room.Room2.IsPackageSent,
                 IsPackageOpened = room.Room2.IsPackageOpened,
+                // Код гаража «розкривається» відкриттям капсули (§4): до
+                // R2_OPEN_PACKAGE клієнт отримує null.
+                GarageCode = room.Room2.IsPackageOpened ? room.Room2.GarageCode : null,
                 GiftOrders = [.. room.Room2.GiftOrders],
                 LetterArchive = [.. room.Room2.LetterArchive],
             },
@@ -46,7 +56,12 @@ public static class RoomStateProjector
                 GeneratorSwitches = room.Room3.GeneratorSwitches.ToArray(),
                 EngineTemp = room.Room3.EngineTemp,
                 EngineVoltage = room.Room3.EngineVoltage,
+                PowerTempMin = room.Room3.PowerTempMin,
+                PowerTempMax = room.Room3.PowerTempMax,
+                PowerVoltageMin = room.Room3.PowerVoltageMin,
+                PowerVoltageMax = room.Room3.PowerVoltageMax,
                 IsPowerBalanced = room.Room3.IsPowerBalanced,
+                CoordinatesCode = room.Room3.CoordinatesCode,
                 EnteredCoordinates = room.Room3.EnteredCoordinates,
                 IsCoordinatesSolved = room.Room3.IsCoordinatesSolved,
                 Player1LaunchAtUtc = room.Room3.Player1LaunchAtUtc,

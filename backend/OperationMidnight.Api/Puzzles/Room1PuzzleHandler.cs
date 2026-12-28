@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using OperationMidnight.Api.Models;
 
@@ -55,14 +56,15 @@ public sealed class Room1PuzzleHandler : IPuzzleHandler
 
         state.GarlandSequence.Add(color);
         var count = state.GarlandSequence.Count;
+        var reference = state.GarlandReference;
 
-        if (count < GameRules.GarlandReference.Count)
+        if (count < reference.Count)
         {
             return new PuzzleResult(
-                new ActionFeedbackDto(true, $"Лампочка засвітилася ({count}/{GameRules.GarlandReference.Count}).", "click"));
+                new ActionFeedbackDto(true, $"Лампочка засвітилася ({count}/{reference.Count}).", "click"));
         }
 
-        if (state.GarlandSequence.SequenceEqual(GameRules.GarlandReference, StringComparer.Ordinal))
+        if (state.GarlandSequence.SequenceEqual(reference, StringComparer.Ordinal))
         {
             state.IsGarlandSolved = true;
             state.IsDrawerOpen = true;
@@ -123,17 +125,25 @@ public sealed class Room1PuzzleHandler : IPuzzleHandler
 
         if (state.IsRadioSolved)
         {
-            return Info("Куранти пробили 03:45.");
+            return Info($"Куранти пробили {state.ClockTarget}.");
         }
 
         state.RadioFrequency = frequency;
 
-        if (Math.Abs(frequency - GameRules.RadioTargetFrequency) < GameRules.RadioHitTolerance)
+        // Цільова частота — випадкова на кожну гру (§6); сервер тримає її
+        // завжди. Захисна гілка: пуста ціль (неможлива в реальній кімнаті —
+        // її ставиться фабрика CreateRoom1State) → жоден збіг, лише шум.
+        var target = state.RadioTargetFrequency;
+        if (target is { } t && Math.Abs(frequency - t) < GameRules.RadioHitTolerance)
         {
             state.IsRadioSolved = true;
-            room.AddSharedNote(GameRules.RadioSolvedNote);
+            room.AddSharedNote(GameRules.RadioSolvedNote(t, state.ClockTarget));
             return new PuzzleResult(
-                new ActionFeedbackDto(true, "Частота 104.5 FM! Куранти пробили 03:45.", "success"));
+                new ActionFeedbackDto(
+                    true,
+                    $"Частота {t.ToString("0.0", CultureInfo.InvariantCulture)} FM! "
+                        + $"Куранти пробили {state.ClockTarget}.",
+                    "success"));
         }
 
         return new PuzzleResult(new ActionFeedbackDto(false, "Лише шум ефіру…"));
@@ -149,7 +159,7 @@ public sealed class Room1PuzzleHandler : IPuzzleHandler
         var state = room.Room1;
         if (state.IsClockSolved)
         {
-            return Info("Годинник уже показує 03:45.");
+            return Info($"Годинник уже показує {state.ClockTarget}.");
         }
 
         if (!state.IsRadioSolved)
@@ -167,12 +177,17 @@ public sealed class Room1PuzzleHandler : IPuzzleHandler
 
         state.ClockTime = $"{hour:D2}:{minute:D2}";
 
-        if (hour == GameRules.ClockHour && minute == GameRules.ClockMinute)
+        // Цільовий час — випадковий на кожну гру (§6): порівняння у форматі
+        // «HH:mm» (hour/minute вже відвалідовані 0..23 / 0..59).
+        if (string.Equals(state.ClockTime, state.ClockTarget, StringComparison.Ordinal))
         {
             state.IsClockSolved = true;
             room.CurrentRoomIndex = 2; // перехід у Кімнату 2; стан кімнат не скидуємо
             return new PuzzleResult(
-                new ActionFeedbackDto(true, "Годинник пробив 03:45! Двері до майстерні відчинено.", "success"));
+                new ActionFeedbackDto(
+                    true,
+                    $"Годинник пробив {state.ClockTarget}! Двері до майстерні відчинено.",
+                    "success"));
         }
 
         return new PuzzleResult(

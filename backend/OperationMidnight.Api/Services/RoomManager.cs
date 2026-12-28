@@ -44,7 +44,11 @@ public class RoomManager(IOptions<GameOptions> options) : IRoomManager
                 CreatedAtUtc = now,
                 RoundMinutes = _options.RoundMinutes,
                 Player1 = player,
+                // Випадкові на кожну гру значення (§6): еталон гірлянди й ціль
+                // радіо, код гаража, варіант «зеленої зони» і код маршруту.
+                Room1 = GameRules.CreateRoom1State(),
                 Room2 = GameRules.CreateRoom2State(),
+                Room3 = GameRules.CreateRoom3State(),
             };
 
             if (_rooms.TryAdd(room.RoomCode, room))

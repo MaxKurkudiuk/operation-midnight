@@ -104,10 +104,16 @@ public sealed class Room3PuzzleHandler(
 
         state.EnteredCoordinates = NormalizeCode(code);
 
-        if (string.Equals(state.EnteredCoordinates, GameRules.CoordinatesCode, StringComparison.Ordinal))
+        // Код маршруту — випадковий на кожну гру (§6); порівняння після
+        // нормалізації обох сторін. Порожній код кімнати (захисна гілка —
+        // реальна кімната завжди має код від фабрики CreateRoom3State) →
+        // жоден ввід не збігається.
+        var roomCode = state.CoordinatesCode;
+        if (!string.IsNullOrWhiteSpace(roomCode)
+            && string.Equals(state.EnteredCoordinates, NormalizeCode(roomCode), StringComparison.Ordinal))
         {
             state.IsCoordinatesSolved = true;
-            return new PuzzleResult(new ActionFeedbackDto(true, "Маршрут прокладено: NP-90-24!", "success"));
+            return new PuzzleResult(new ActionFeedbackDto(true, $"Маршрут прокладено: {roomCode}!", "success"));
         }
 
         return new PuzzleResult(new ActionFeedbackDto(false, "Маршрут не знайдено.", "error"));

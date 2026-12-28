@@ -78,6 +78,30 @@ public partial class Room1PuzzleHandlerTests
     }
 
     [Fact]
+    public void SetClock_CustomTarget_UsesRoomTime()
+    {
+        // Час курантів випадковий на кожну гру (§6): кімната з власним часом
+        // вирішується саме ним; тексти — з цільовим часом кімнати.
+        var room = RoomWithRadioSolved();
+        room.Room1.ClockTarget = "17:30";
+
+        // 17:45 ≠ 17:30 — хибний час після нормалізації «HH:mm».
+        var wrong = Act(room, Clock, PlayerRole.Player1, "{\"hour\":17,\"minute\":45}");
+        Assert.False(wrong.Caller.Success);
+        Assert.Equal("Стрілки завмерли, але нічого не сталося.", wrong.Caller.Message);
+
+        var result = Act(room, Clock, PlayerRole.Player1, "{\"hour\":17,\"minute\":30}");
+        Assert.True(result.Caller.Success);
+        Assert.Equal("Годинник пробив 17:30! Двері до майстерні відчинено.", result.Caller.Message);
+        Assert.Equal("success", result.Caller.Sound);
+        Assert.Equal(2, room.CurrentRoomIndex);
+
+        var repeat = Act(room, Clock, PlayerRole.Player1, "{\"hour\":10,\"minute\":0}");
+        Assert.True(repeat.Caller.Success);
+        Assert.Equal("Годинник уже показує 17:30.", repeat.Caller.Message);
+    }
+
+    [Fact]
     public void SetClock_AfterSolved_InfoWithoutChanges()
     {
         var room = RoomWithRadioSolved();

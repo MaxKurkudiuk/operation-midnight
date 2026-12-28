@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using OperationMidnight.Api.Models;
 using OperationMidnight.Api.Puzzles;
@@ -22,7 +23,18 @@ public partial class Room1PuzzleHandlerTests
     private const string InvalidData = "Некоректні дані дії.";
     private const string UnknownAction = "Невідома дія.";
     private const string WrongRoomAction = "Ця дія зараз недоступна.";
-    private const string RadioNote = "Радіо 104.5 FM: куранти пробили 03:45";
+
+    /// <summary>Цільова частота дефолтного стану Кімнати 1 (Room1State).</summary>
+    private const double DefaultRadioTarget = 98.5;
+
+    /// <summary>Формат частоти 0.0 — інваріантний, як на сервері.</summary>
+    private static string Freq(double frequency) =>
+        frequency.ToString("0.0", CultureInfo.InvariantCulture);
+
+    /// <summary>Нотатка радіо з цільовою частотою та часом кімнати (§6).</summary>
+    private static string RadioNote(double frequency, string clockTime = "03:45") =>
+        $"Радіо {Freq(frequency)} FM: куранти пробили {clockTime}";
+
     private const string RadioGate = "Спочатку знайдіть частоту в шухляді каміна.";
 
     private static readonly Room1PuzzleHandler Handler = new();
@@ -94,6 +106,43 @@ public partial class Room1PuzzleHandlerTests
         Assert.Empty(room.Room1.GarlandSequence);
         Assert.False(room.Room1.IsGarlandSolved);
         Assert.False(room.Room1.IsDrawerOpen);
+    }
+
+    [Fact]
+    public void PressGarlandColor_CustomRoomReference_SolvesWithItsSequence()
+    {
+        // Еталон випадковий на кожну гру (§6): кімната з власним еталоном
+        // вирішується саме його послідовністю.
+        var room = NewRoom();
+        room.Room1.GarlandReference = ["Green", "Yellow", "Blue", "Red", "Green"];
+
+        foreach (var color in new[] { "Green", "Yellow", "Blue", "Red", "Green" })
+        {
+            var press = Act(room, Press, PlayerRole.Player1, $"{{\"color\":\"{color}\"}}");
+            Assert.True(press.Caller.Success);
+        }
+
+        Assert.True(room.Room1.IsGarlandSolved);
+        Assert.True(room.Room1.IsDrawerOpen);
+    }
+
+    [Fact]
+    public void PressGarlandColor_CustomRoomReference_WrongSequenceResets()
+    {
+        var room = NewRoom();
+        room.Room1.GarlandReference = ["Green", "Yellow", "Blue", "Red", "Green"];
+        foreach (var color in new[] { "Green", "Yellow", "Blue", "Red" })
+        {
+            Act(room, Press, PlayerRole.Player1, $"{{\"color\":\"{color}\"}}");
+        }
+
+        // 5-й «Red» замість еталонного «Green» — класична послідовність не
+        // допомагає, еталон кімнати єдиний.
+        var fifth = Act(room, Press, PlayerRole.Player1, "{\"color\":\"Red\"}");
+
+        Assert.False(fifth.Caller.Success);
+        Assert.Equal("Гірлянда згасла, спробуйте інший порядок.", fifth.Caller.Message);
+        Assert.Empty(room.Room1.GarlandSequence);
     }
 
     [Theory]

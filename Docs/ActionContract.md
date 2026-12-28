@@ -116,13 +116,16 @@
 ### `Room1State`
 | Поле | Тип | Початкове | Опис |
 | :--- | :--- | :--- | :--- |
+| `garlandReference` | `string[]` | випадкові кольори (§6) | Еталонний порядок кольорів гірлянди для цієї кімнати (генерується на створення кімнати); дошка з малюнком (P2) рендериться з нього |
 | `garlandSequence` | `string[]` | `[]` | Поточні натиснуті кольори (`"Red"`, `"Blue"`, `"Yellow"`, `"Green"`) |
 | `isGarlandSolved` | `bool` | `false` | Гірлянду запалено |
 | `isDrawerOpen` | `bool` | `false` | Шухляда каміна відкрита (ставить сервер разом з `isGarlandSolved`) |
 | `radioFrequency` | `double` | `88.0` | Поточна частота |
-| `isRadioSolved` | `bool` | `false` | Частота 104.5 знайдена |
+| `radioTargetFrequency` | `double \| null` | `null` | Цільова частота (випадкова на кожну гру, §6). Сервер тримає її завжди; у DTO — `null` доки `isDrawerOpen == false`, після відкриття шухляди — значення |
+| `isRadioSolved` | `bool` | `false` | Цільову частоту знайдено |
 | `clockTime` | `string` | `"12:00"` | Останній виставлений час `"HH:mm"` |
-| `isClockSolved` | `bool` | `false` | Годинник виставлено на 03:45 |
+| `clockTarget` | `string \| null` | `null` | Цільовий час курантів для цієї кімнати `"HH:mm"` (випадковий на кожну гру, §6). Сервер тримає його завжди; у DTO — `null` доки `isRadioSolved == false`, після вирішення радіо — значення (розкривається разом з нотаткою) |
+| `isClockSolved` | `bool` | `false` | Годинник виставлено на цільовий час (`clockTarget`) |
 
 ### `Room2State`
 | Поле | Тип | Початкове | Опис |
@@ -130,6 +133,7 @@
 | `packedGiftsCount` | `int` | `0` | 0..3; водночас індекс поточного замовлення (`giftOrders[packedGiftsCount]`) |
 | `isPackageSent` | `bool` | `false` | Капсулу відправлено пневмопоштою |
 | `isPackageOpened` | `bool` | `false` | Капсулу відкрито P2 |
+| `garageCode` | `string \| null` | `null` | Код від дверей гаража (4 випадкові цифри на кожну гру, §6). Сервер генерує на створення кімнати; у DTO — `null` доки `R2_OPEN_PACKAGE` не виконано, після — значення |
 | `giftOrders` | `GiftOrder[]` | 3 записи | `{ "name", "weightKg", "ribbonColor", "stickerType" }` — замовлення конвеєра (вони ж — правильні відповіді) |
 | `letterArchive` | `LetterEntry[]` | 8 записів | `{ "name", "ribbonColor", "stickerType" }` — каталог для `LetterArchiveModal` (3 реальні дитини + 5 додаткових) |
 
@@ -141,9 +145,12 @@
 | `generatorSwitches` | `bool[4]` | `[false,false,false,false]` | Тумблери 0..3 |
 | `engineTemp` | `int` | `20` | °C, перераховується з тумблерів |
 | `engineVoltage` | `int` | `110` | V, перераховується з тумблерів |
-| `isPowerBalanced` | `bool` | `false` | `70 <= engineTemp <= 80 && 220 <= engineVoltage <= 240` |
+| `powerTempMin` / `powerTempMax` | `int` | межі варіанта кімнати (§6) | Зелена зона температури двигуна, включно |
+| `powerVoltageMin` / `powerVoltageMax` | `int` | межі варіанта кімнати (§6) | Зелена зона напруги двигуна, включно |
+| `isPowerBalanced` | `bool` | `false` | `powerTempMin <= engineTemp <= powerTempMax && powerVoltageMin <= engineVoltage <= powerVoltageMax` |
+| `coordinatesCode` | `string` | випадковий «XX-NN-NN» (§6) | Код маршруту цієї кімнати. Завжди у стані — радар (P2) і панель приладів (P1) читають звідси |
 | `enteredCoordinates` | `string` | `""` | Останній нормалізований код, введений P1 |
-| `isCoordinatesSolved` | `bool` | `false` | Маршрут `NP-90-24` введено |
+| `isCoordinatesSolved` | `bool` | `false` | Введено код маршруту цієї кімнати (`coordinatesCode`) |
 | `player1LaunchPressed` | `bool` | `false` | P1 натиснув «ПУСК» і його натискання активне |
 | `player2LaunchPressed` | `bool` | `false` | те саме для P2 |
 
@@ -159,10 +166,10 @@
 
 | `actionType` | Роль | `payload` | Передумова | Ефект |
 | :--- | :--- | :--- | :--- | :--- |
-| `R1_PRESS_GARLAND_COLOR` | P1 | `{ "color": "Red" \| "Blue" \| "Yellow" \| "Green" }` | `!isGarlandSolved` | Додає колір у `garlandSequence`. На 5-му кліку: збіг із `["Red","Blue","Yellow","Green","Red"]` → `isGarlandSolved = true`, `isDrawerOpen = true`; інакше `garlandSequence` очищається |
+| `R1_PRESS_GARLAND_COLOR` | P1 | `{ "color": "Red" \| "Blue" \| "Yellow" \| "Green" }` | `!isGarlandSolved` | Додає колір у `garlandSequence`. На 5-му кліку: збіг із `garlandReference` кімнати → `isGarlandSolved = true`, `isDrawerOpen = true`; інакше `garlandSequence` очищається |
 | `R1_RESET_GARLAND` | P1 | `{}` | `!isGarlandSolved` | Очищає `garlandSequence` |
-| `R1_TUNE_RADIO` | P2 | `{ "frequency": number }` (88.0..108.0) | `isDrawerOpen` | Оновлює `radioFrequency`; якщо `abs(frequency − 104.5) < 0.01` → `isRadioSolved = true`, додає нотатку `"Радіо 104.5 FM: куранти пробили 03:45"` (якщо її ще немає) |
-| `R1_SET_CLOCK` | P1 | `{ "hour": int 0..23, "minute": int 0..59 }` | `isRadioSolved` | Оновлює `clockTime = "HH:mm"`; якщо `hour == 3 && minute == 45` → `isClockSolved = true`, `currentRoomIndex = 2` |
+| `R1_TUNE_RADIO` | P2 | `{ "frequency": number }` (88.0..100.0) | `isDrawerOpen` | Оновлює `radioFrequency`; якщо `abs(frequency − radioTargetFrequency) < 0.01` → `isRadioSolved = true`, додає нотатку `"Радіо {f} FM: куранти пробили {time}"` (`{f}` — цільова частота, формат `0.0`; `{time}` — `clockTarget` кімнати; якщо нотатки ще немає) |
+| `R1_SET_CLOCK` | P1 | `{ "hour": int 0..23, "minute": int 0..59 }` | `isRadioSolved` | Оновлює `clockTime = "HH:mm"`; якщо `clockTime == clockTarget` кімнати → `isClockSolved = true`, `currentRoomIndex = 2` |
 
 **Фідбек (ініціатору):**
 
@@ -175,15 +182,15 @@
 | | 5 кольорів, не збіг | false | `Гірлянда згасла, спробуйте інший порядок.` | `"error"` |
 | `R1_RESET_GARLAND` | `isGarlandSolved` уже true | true | `Гірлянду вже запалено.` | null |
 | | скинуто | true | `Послідовність скинуто.` | `"click"` |
-| `R1_TUNE_RADIO` | частота поза 88..108 / не число | false | `Некоректні дані дії.` | null |
+| `R1_TUNE_RADIO` | частота поза 88..100 / не число | false | `Некоректні дані дії.` | null |
 | | `!isDrawerOpen` (гейт: частоту продиктовує записка в шухляді) | false | `Спочатку знайдіть частоту в шухляді каміна.` | null |
-| | `isRadioSolved` уже true | true | `Куранти пробили 03:45.` | null |
-| | влучення в 104.5 | true | `Частота 104.5 FM! Куранти пробили 03:45.` | `"success"` |
+| | `isRadioSolved` уже true | true | `Куранти пробили {time}.` | null |
+| | влучення в цільову частоту | true | `Частота {f} FM! Куранти пробили {time}.` | `"success"` |
 | | інша частота | false | `Лише шум ефіру…` | null |
-| `R1_SET_CLOCK` | `isClockSolved` уже true | true | `Годинник уже показує 03:45.` | null |
+| `R1_SET_CLOCK` | `isClockSolved` уже true | true | `Годинник уже показує {time}.` | null |
 | | `!isRadioSolved` | false | `Спочатку дізнайтеся час із радіо.` | null |
 | | некоректні `hour`/`minute` (не число або поза межами) | false | `Некоректні дані дії.` | null |
-| | 03:45 | true | `Годинник пробив 03:45! Двері до майстерні відчинено.` | `"success"` |
+| | збіг із `clockTarget` кімнати | true | `Годинник пробив {time}! Двері до майстерні відчинено.` | `"success"` |
 | | інший час | false | `Стрілки завмерли, але нічого не сталося.` | `"error"` |
 
 ### Кімната 2 — Майстерня іграшок
@@ -192,8 +199,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `R2_PACK_GIFT` | P1 | `{ "ribbonColor": "Red"\|"Gold"\|"Green", "stickerType": "Snowflake"\|"Star"\|"Tree" }` | `packedGiftsCount < 3` | Порівнює з `giftOrders[packedGiftsCount]`. Збіг → `packedGiftsCount++` |
 | `R2_SEND_TUBE` | P1 | `{}` | `packedGiftsCount == 3 && !isPackageSent` | `isPackageSent = true` |
-| `R2_OPEN_PACKAGE` | P2 | `{}` | `isPackageSent && !isPackageOpened` | `isPackageOpened = true`, додає нотатку `"Перфокарта з капсули: код від гаража 2027"` |
-| `R2_UNLOCK_GARAGE` | P1 | `{ "code": string }` | `isPackageOpened` | `code.Trim() == "2027"` → `currentRoomIndex = 3` |
+| `R2_OPEN_PACKAGE` | P2 | `{}` | `isPackageSent && !isPackageOpened` | `isPackageOpened = true`, додає нотатку `"Перфокарта з капсули: код від гаража {code}"` (`{code}` — `garageCode` кімнати) |
+| `R2_UNLOCK_GARAGE` | P1 | `{ "code": string }` | `isPackageOpened` | `code.Trim() == garageCode` → `currentRoomIndex = 3` |
 
 **Фідбек (ініціатору):**
 
@@ -206,12 +213,12 @@
 | `R2_SEND_TUBE` | уже відправлено | true | `Капсулу вже відправлено.` | null |
 | | `< 3` подарунків | false | `Спочатку запакуйте всі 3 подарунки.` | `"error"` |
 | | відправлено | true | `Капсулу відправлено пневмопоштою!` | `"success"` |
-| `R2_OPEN_PACKAGE` | уже відкрито (повтор без звуку — текст той самий, що й перше відкриття) | true | `У капсулі перфокарта: код від гаража 2027.` | null |
+| `R2_OPEN_PACKAGE` | уже відкрито (повтор без звуку — текст той самий, що й перше відкриття) | true | `У капсулі перфокарта: код від гаража {code}.` | null |
 | | `!isPackageSent` | false | `Капсула ще не надійшла.` | null |
-| | відкрито | true | `У капсулі перфокарта: код від гаража 2027.` | `"success"` |
+| | відкрито | true | `У капсулі перфокарта: код від гаража {code}.` | `"success"` |
 | `R2_UNLOCK_GARAGE` | код порожній | false | `Введіть код.` | null |
 | | `!isPackageOpened` | false | `Замок не реагує. Схоже, потрібен код із капсули.` | null |
-| | `2027` | true | `Код прийнято! Двері гаража відчинено.` | `"success"` |
+| | код кімнати (`garageCode`) | true | `Код прийнято! Двері гаража відчинено.` | `"success"` |
 | | інший код | false | `Невірний код.` | `"error"` |
 
 ### Кімната 3 — Диспетчерська санчат
@@ -225,12 +232,12 @@
 | 2 | 3 | +15 | +30 |
 | 3 | 4 | −10 | +20 |
 
-`engineTemp` / `engineVoltage` завжди перераховуються з нуля: сума внесків усіх увімкнених тумблерів. **Єдина валідна комбінація серед усіх 16 — тумблери 1, 2 і 4 (`index` 0, 1, 3): 70 °C / 230 V.** Після кожної зміни `isPowerBalanced = 70 <= engineTemp <= 80 && 220 <= engineVoltage <= 240`.
+`engineTemp` / `engineVoltage` завжди перераховуються з нуля: сума внесків усіх увімкнених тумблерів плюс база. Зелена зона — межі варіанта кімнати (`powerTempMin/Max`, `powerVoltageMin/Max`); варіант обирається випадково з колекції (§6, таблиця «Варіанти «зеленої зони» генератора») на створення кімнати. **Кожен варіант гарантує єдину валідну комбінацію серед усіх 16.** Після кожної зміни `isPowerBalanced = powerTempMin <= engineTemp <= powerTempMax && powerVoltageMin <= engineVoltage <= powerVoltageMax`.
 
 | `actionType` | Роль | `payload` | Передумова | Ефект |
 | :--- | :--- | :--- | :--- | :--- |
 | `R3_TOGGLE_SWITCH` | P2 | `{ "index": 0..3 }` | — | Інвертує `generatorSwitches[index]`, перераховує показники й `isPowerBalanced` |
-| `R3_SET_COORDINATES` | P1 | `{ "code": string }` | `isPowerBalanced` | Нормалізує код (верхній регістр, прибирає пробіли й дефіси) і пише в `enteredCoordinates`. Якщо `"NP9024"` → `isCoordinatesSolved = true` |
+| `R3_SET_COORDINATES` | P1 | `{ "code": string }` | `isPowerBalanced` | Нормалізує код (верхній регістр, прибирає пробіли й дефіси) і пише в `enteredCoordinates`. Якщо нормалізований ввід дорівнює нормалізованому `coordinatesCode` кімнати → `isCoordinatesSolved = true` |
 | `R3_PRESS_LAUNCH` | обидва | `{}` | `isPowerBalanced && isCoordinatesSolved` | Див. нижче |
 
 **Фідбек `R3_TOGGLE_SWITCH` / `R3_SET_COORDINATES` (ініціатору):**
@@ -243,7 +250,7 @@
 | `R3_SET_COORDINATES` | `isCoordinatesSolved` уже true | true | `Маршрут уже прокладено.` | null |
 | | `!isPowerBalanced` | false | `Навігатор не реагує: немає живлення.` | null |
 | | порожній код | false | `Введіть код маршруту.` | null |
-| | збіг (`NP-90-24`, `np9024`, `NP 90 24`…) | true | `Маршрут прокладено: NP-90-24!` | `"success"` |
+| | збіг після нормалізації (форми як у прикладі формату коду: `NP-90-24`, `np9024`, `NP 90 24`…) | true | `Маршрут прокладено: {coordinatesCode}!` | `"success"` |
 | | не збіг | false | `Маршрут не знайдено.` | `"error"` |
 
 **`R3_PRESS_LAUNCH` — детально:**
@@ -265,14 +272,28 @@
 | Тривалість раунду | `GameOptions.RoundMinutes` = 30 хв (конфіг `Game:RoundMinutes`) |
 | Вікно синхронізації «ПУСК» | `GameOptions.LaunchWindowSeconds` = 3.0 с (конфіг `Game:LaunchWindowSeconds`) |
 | Час життя кімнати | `GameOptions.RoomTtlHours` = 2 год (конфіг `Game:RoomTtlHours`) |
-| Еталон гірлянди | `["Red", "Blue", "Yellow", "Green", "Red"]` |
-| Частота радіо | 104.5 FM (діапазон 88.0..108.0, крок 0.5) |
-| Час годинника | 03:45 |
-| Код від гаража | `2027` |
-| Замовлення конвеєра | 1) Оленка, 1.2 кг → `Red` / `Snowflake`; 2) Максим, 3.5 кг → `Gold` / `Star`; 3) Софійка, 0.8 кг → `Green` / `Tree` |
-| Каталог листів (8) | Оленка — Red/Snowflake, Максим — Gold/Star, Софійка — Green/Tree, Богдан — Gold/Snowflake, Даринка — Red/Star, Ілля — Green/Snowflake, Марта — Green/Star, Тарас — Red/Tree |
-| Координати радара | `NP-90-24` (порівняння після нормалізації: `NP9024`) |
-| Нотатки, які додає сервер | `"Радіо 104.5 FM: куранти пробили 03:45"`, `"Перфокарта з капсули: код від гаража 2027"` |
+| Еталон гірлянди | **Випадково на кожну гру:** 5 кольорів рівномірно з `["Red", "Blue", "Yellow", "Green"]` (1024 варіанти); у стані — `garlandReference` |
+| Частота радіо | **Ціль випадкова на кожну гру:** рівномірно з сітки 88.5..100.0, крок 0.5 (24 значення; старт 88.0 виключено). Діапазон тюнінгу 88.0..100.0, крок 0.5 |
+| Час годинника | **Випадково на кожну гру:** година 0..23 і хвилина з `{00, 15, 30, 45}` (96 варіантів); у DTO — `clockTarget`, лише після вирішення радіо |
+| Код від гаража | **Випадково на кожну гру:** 4 цифри 1000–9999; у DTO — лише після відкриття капсули |
+| Замовлення конвеєра | 1) Марта, 1.2 кг → `Green` / `Star`; 2) Максим, 3.5 кг → `Gold` / `Star`; 3) Тарас, 0.8 кг → `Red` / `Tree` |
+| Каталог листів (8) | Марта — Green/Star, Максим — Gold/Star, Тарас — Red/Tree, Оленка — Red/Snowflake, Софійка — Green/Tree, Богдан — Gold/Snowflake, Даринка — Red/Star, Ілля — Green/Snowflake |
+| Зелена зона генератора | **Варіант випадково на кожну гру** з колекції (таблиця нижче); кожен варіант — єдина валідна комбінація серед 16 |
+| Код маршруту радара | **Випадково на кожну гру:** «XX-NN-NN» — 2 літери з алфавіту `ABCDEFGHJKLMNPQRSTUVWXYZ` і два числа 00–99 (формат як у `NP-90-24`); порівняння після нормалізації |
+| Нотатки, які додає сервер | `"Радіо {f} FM: куранти пробили {time}"`, `"Перфокарта з капсули: код від гаража {code}"` (`{f}`/`{code}`/`{time}` — значення кімнати; `{time}` — `clockTarget` у форматі `"HH:mm"`) |
+
+**Варіанти «зеленої зони» генератора (кімната 3).** Внески тумблерів фіксовані (таблиця вище §5); кожен варіант — бітова маска тумблерів (біт `i` — тумблер з індексом `i`, 0..3) і межі зони. Межі покриває шкала панелі приладів (0..100 °C / 0..260 V):
+
+| № | Тумблери | Маска | Температура, °C | Напруга, V | Результат |
+| :---: | :---: | :---: | :---: | :---: | :--- |
+| 1 | 1, 2, 4 | `0b1011` | 70..80 | 220..240 | 70 °C / 230 V (класичний) |
+| 2 | 1, 2, 3 | `0b0111` | 90..100 | 232..245 | 95 °C / 240 V |
+| 3 | 1, 2, 3, 4 | `0b1111` | 82..90 | 243..260 | 85 °C / 260 V |
+| 4 | 1, 2 | `0b0011` | 75..82 | 205..215 | 80 °C / 210 V |
+| 5 | 1, 3, 4 | `0b1101` | 56..64 | 215..225 | 60 °C / 220 V |
+| 6 | 2, 3, 4 | `0b1110` | 45..55 | 195..205 | 50 °C / 200 V |
+| 7 | 1, 3 | `0b0101` | 65..75 | 195..205 | 70 °C / 200 V |
+| 8 | 1, 4 | `0b1001` | 40..50 | 185..195 | 45 °C / 190 V |
 
 Хендлери кімнат 1–2 не залежать від `GameOptions`, кімната 3 читає `LaunchWindowSeconds`.
 

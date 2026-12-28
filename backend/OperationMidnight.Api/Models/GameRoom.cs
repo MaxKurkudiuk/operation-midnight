@@ -37,13 +37,19 @@ public class GameRoom
     public PlayerInfo? Player1 { get; set; }
     public PlayerInfo? Player2 { get; set; }
 
-    public Room1State Room1 { get; } = new();
+    /// <summary>Наповнює <c>RoomManager.CreateRoom</c> (випадкові значення
+    /// <c>GameRules.CreateRoom1State</c>: еталон гірлянди й цільова частота);
+    /// дефолт <c>new()</c> — класичні значення для прямих тестових конструкцій.</summary>
+    public Room1State Room1 { get; set; } = new();
 
-    /// <summary>Наповнює <c>RoomManager.CreateRoom</c> (копії даних <c>GameRules</c>);
-    /// дефолт <c>new()</c> — для прямих тестових конструкцій.</summary>
+    /// <summary>Наповнює <c>RoomManager.CreateRoom</c> (копії даних <c>GameRules</c>
+    /// + випадковий код гаража); дефолт <c>new()</c> — для прямих тестових конструкцій.</summary>
     public Room2State Room2 { get; set; } = new();
 
-    public Room3State Room3 { get; } = new();
+    /// <summary>Наповнює <c>RoomManager.CreateRoom</c> (випадковий варіант
+    /// «зеленої зони» і код маршруту <c>GameRules.CreateRoom3State</c>); дефолт
+    /// <c>new()</c> — класичні межі для прямих тестових конструкцій.</summary>
+    public Room3State Room3 { get; set; } = new();
 
     public List<string> SharedNotes { get; } = [];
 

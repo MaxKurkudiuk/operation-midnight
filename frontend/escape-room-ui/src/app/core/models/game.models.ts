@@ -16,7 +16,7 @@ export type GameStatus = 'WaitingForPlayers' | 'InProgress' | 'Won' | 'Lost';
 /** Звук фідбеку (§4: ActionFeedbackDto.sound; null — без звуку). */
 export type FeedbackSound = 'click' | 'success' | 'error' | 'victory' | 'launch';
 
-/** Кольори лампочок гірлянди (§4: Room1State.garlandSequence; еталон §6). */
+/** Кольори лампочок гірлянди (§4: Room1State.garlandSequence/garlandReference; §6). */
 export type GarlandColor = 'Red' | 'Blue' | 'Yellow' | 'Green';
 
 /** Кольори бантків (§4: Room2State.giftOrders/letterArchive). */
@@ -52,6 +52,9 @@ export interface LetterEntry {
 
 /** Кімната 1 — Вітальня / Комора ельфів. */
 export interface Room1State {
+  /** Еталонний порядок кольорів гірлянди для цієї кімнати (випадковий на
+   *  кожну гру, §6); дошка з малюнком (P2) рендериться з нього. */
+  garlandReference: GarlandColor[];
   /** Поточні натиснуті кольори гірлянди (початково []). */
   garlandSequence: GarlandColor[];
   /** Гірлянду запалено. */
@@ -60,11 +63,18 @@ export interface Room1State {
   isDrawerOpen: boolean;
   /** Поточна частота радіо (початково 88.0). */
   radioFrequency: number;
-  /** Частота 104.5 знайдена. */
+  /** Цільова частота (випадкова на кожну гру, §6). null доки
+   *  isDrawerOpen == false; після відкриття шухляди — значення. */
+  radioTargetFrequency: number | null;
+  /** Цільову частоту знайдено. */
   isRadioSolved: boolean;
   /** Останній виставлений час "HH:mm" (початково "12:00"). */
   clockTime: string;
-  /** Годинник виставлено на 03:45. */
+  /** Цільовий час курантів для цієї кімнати "HH:mm" (випадковий на кожну
+   *  гру, §6: година 0..23, хвилина з чвертей). null доки isRadioSolved ==
+   *  false; після вирішення радіо — значення (розкривається разом з нотаткою). */
+  clockTarget: string | null;
+  /** Годинник виставлено на цільовий час (clockTarget). */
   isClockSolved: boolean;
 }
 
@@ -76,6 +86,9 @@ export interface Room2State {
   isPackageSent: boolean;
   /** Капсулу відкрито P2. */
   isPackageOpened: boolean;
+  /** Код від дверей гаража (4 випадкові цифри на кожну гру, §6). null доки
+   *  R2_OPEN_PACKAGE не виконано; після — значення. */
+  garageCode: string | null;
   /** Замовлення конвеєра (3 записи). */
   giftOrders: GiftOrder[];
   /** Каталог для LetterArchiveModal (8 записів). */
@@ -90,11 +103,21 @@ export interface Room3State {
   engineTemp: number;
   /** V, перераховується з тумблерів (база 110). */
   engineVoltage: number;
-  /** 70 <= engineTemp <= 80 && 220 <= engineVoltage <= 240. */
+  /** Межі «зеленої зони» температури двигуна, включно (варіант кімнати, §6). */
+  powerTempMin: number;
+  powerTempMax: number;
+  /** Межі «зеленої зони» напруги двигуна, включно (варіант кімнати, §6). */
+  powerVoltageMin: number;
+  powerVoltageMax: number;
+  /** powerTempMin <= engineTemp <= powerTempMax &&
+   *  powerVoltageMin <= engineVoltage <= powerVoltageMax. */
   isPowerBalanced: boolean;
+  /** Код маршруту цієї кімнати «XX-NN-NN» (випадковий на кожну гру, §6).
+   *  Завжди у стані — радар (P2) і панель приладів (P1) читають звідси. */
+  coordinatesCode: string;
   /** Останній нормалізований код, введений P1 (початково ""). */
   enteredCoordinates: string;
-  /** Маршрут NP-90-24 введено. */
+  /** Введено код маршруту цієї кімнати (coordinatesCode). */
   isCoordinatesSolved: boolean;
   /** P1 натиснув «ПУСК» і його натискання активне. */
   player1LaunchPressed: boolean;

@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { ACTIONS } from '../../../../../core/models/action-types';
 import { GameHubService } from '../../../../../core/services/game-hub.service';
 
-/** Діапазон і крок частоти радіо (контракт §6: 88.0..108.0, крок 0.5). */
+/** Діапазон і крок частоти радіо (контракт §6: 88.0..100.0, крок 0.5). */
 const MIN_FREQUENCY = 88.0;
-const MAX_FREQUENCY = 108.0;
+const MAX_FREQUENCY = 100.0;
 const STEP = 0.5;
 
 /**
  * Модалка «Ретро-радіо» (Гравець 2, Етап 4D): кнопки «−0.5» / «+0.5» у
- * діапазоні 88.0..108.0 (на межах вимкнено), відображення поточної
+ * діапазоні 88.0..100.0 (на межах вимкнено), відображення поточної
  * radioFrequency («xx.x FM», toFixed(1)); при isRadioSolved — розшифроване
- * повідомлення «Куранти пробили 03:45». Гейт isDrawerOpen (контракт §5):
+ * повідомлення «Куранти пробили {clockTarget}» (час — зі стану, випадковий
+ * на кожну гру, §6). Гейт isDrawerOpen (контракт §5):
  * до відкритої шухляди — підказка «Спочатку знайдіть частоту в шухляді
  * каміна» (кнопки лишаються активними — сервер відхилить канонічним текстом
  * → тост, як у годинника). Дія R1_TUNE_RADIO { frequency }:
@@ -32,8 +33,11 @@ export class RadioModalComponent {
   /** Поточна частота зі стану (початково 88.0). */
   protected readonly frequency = computed(() => this.room1()?.radioFrequency ?? MIN_FREQUENCY);
 
-  /** Частота 104.5 знайдена: показуємо розшифроване повідомлення. */
+  /** Цільову частоту знайдено: показуємо розшифроване повідомлення. */
   protected readonly isSolved = computed(() => this.room1()?.isRadioSolved ?? false);
+
+  /** Цільовий час курантів зі стану (після isRadioSolved завжди не null, §4). */
+  protected readonly clockTarget = computed(() => this.room1()?.clockTarget ?? '');
 
   /** Шухляда відчинена: серверний гейт R1_TUNE_RADIO (контракт §5, isDrawerOpen). */
   protected readonly isDrawerOpen = computed(() => this.room1()?.isDrawerOpen ?? false);

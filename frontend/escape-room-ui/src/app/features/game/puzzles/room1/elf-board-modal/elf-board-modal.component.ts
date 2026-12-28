@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GarlandColor } from '../../../../../core/models/game.models';
+import { GameHubService } from '../../../../../core/services/game-hub.service';
+
+/** Позиція кульки на малюнку: центр у SVG (фіксовані — змінюється лише колір). */
+interface BulbPosition {
+  readonly cx: number;
+  readonly cy: number;
+}
 
 /** Кулька малюнка: номер, колір, підпис (жіночий рід — «кулька») і центр у SVG. */
 interface TreeBulb {
@@ -10,17 +17,23 @@ interface TreeBulb {
   readonly cy: number;
 }
 
-/**
- * Еталон порядку кольорів (контракт §6) — ЛИШЕ відображення для партнерів,
- * НЕ дублювання даних стану: жодних дій і жодного читання roomState().
- */
-const TREE_BULBS: readonly TreeBulb[] = [
-  { n: 1, color: 'Red', label: 'Червона', cx: 150, cy: 82 },
-  { n: 2, color: 'Blue', label: 'Синя', cx: 126, cy: 132 },
-  { n: 3, color: 'Yellow', label: 'Жовта', cx: 174, cy: 132 },
-  { n: 4, color: 'Green', label: 'Зелена', cx: 116, cy: 176 },
-  { n: 5, color: 'Red', label: 'Червона', cx: 184, cy: 176 },
+/** Позиції кульок на малюнку — фіксовані; еталон кольорів — зі стану кімнати
+ *  (room1.garlandReference, випадковий на кожну гру, §6). */
+const BULB_POSITIONS: readonly BulbPosition[] = [
+  { cx: 150, cy: 82 },
+  { cx: 126, cy: 132 },
+  { cx: 174, cy: 132 },
+  { cx: 116, cy: 176 },
+  { cx: 184, cy: 176 },
 ];
+
+/** Колір → підпис легенди (§4: GarlandColor). */
+const COLOR_LABEL: Record<GarlandColor, string> = {
+  Red: 'Червона',
+  Blue: 'Синя',
+  Yellow: 'Жовта',
+  Green: 'Зелена',
+};
 
 /** Кольори кульок — токени палітри @theme (на паперовому фоні ring не потрібен). */
 const BULB_FILL: Record<GarlandColor, string> = {
@@ -49,9 +62,9 @@ const BULB_DOTS: Record<GarlandColor, string> = {
 /**
  * Модалка «Дошка з малюнком» (Гравець 2, Етап 4D): стилізований дитячий
  * малюнок ялинки (SVG) з пронумерованими кульками — еталон порядку кольорів
- * (контракт §6: «1: Червона, 2: Синя, 3: Жовта, 4: Зелена, 5: Червона»).
- * Лише відображення: жодних дій, жодних даних зі стану. Фокус-пастка —
- * у PuzzleModalWrapper (своїх пасток тут НЕ створюємо).
+ * ЦІЄЇ кімнати (room1.garlandReference; еталон випадковий на кожну гру, §6).
+ * Лише відображення стану: жодних дій. Фокус-пастка — у PuzzleModalWrapper
+ * (своїх пасток тут НЕ створюємо).
  */
 @Component({
   selector: 'app-elf-board-modal',
@@ -59,8 +72,19 @@ const BULB_DOTS: Record<GarlandColor, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ElfBoardModalComponent {
-  /** Кульки в порядку номерів (координати — у константі, HTML декларативний). */
-  protected readonly bulbs = TREE_BULBS;
+  private readonly hub = inject(GameHubService);
+
+  /** Кульки в порядку номерів: колір — з еталона кімнати, позиції фіксовані. */
+  protected readonly bulbs = computed<TreeBulb[]>(() => {
+    const reference = this.hub.roomState()?.room1.garlandReference ?? [];
+    return reference.map((color, index) => ({
+      n: index + 1,
+      color,
+      label: COLOR_LABEL[color],
+      cx: BULB_POSITIONS[index]?.cx ?? 0,
+      cy: BULB_POSITIONS[index]?.cy ?? 0,
+    }));
+  });
 
   protected fillClass(color: GarlandColor): string {
     return BULB_FILL[color];

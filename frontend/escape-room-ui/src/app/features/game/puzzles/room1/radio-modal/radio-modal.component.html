@@ -6,7 +6,7 @@
   <p
     class="rounded-lg border border-pine-500/60 bg-pine-800 px-3 py-2 text-center text-sm font-semibold text-snow-100"
   >
-    Куранти пробили 03:45
+    Куранти пробили {{ clockTarget() }}
   </p>
 } @else if (!isDrawerOpen()) {
   <p
@@ -27,7 +27,7 @@
   {{ frequencyLabel() }} FM
 </p>
 
-<!-- Крок ±0.5; на межах діапазону 88.0..108.0 кнопка вимкнена (контракт §6).
+<!-- Крок ±0.5; на межах діапазону 88.0..100.0 кнопка вимкнена (контракт §6).
      Фідбек сервера автоматично йде через тост. -->
 <div class="mt-4 grid grid-cols-2 gap-3">
   <button

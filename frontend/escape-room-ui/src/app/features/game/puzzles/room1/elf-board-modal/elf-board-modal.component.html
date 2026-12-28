@@ -1,5 +1,6 @@
 <!-- Картка-«папір» (як записка в шухляді): дитячий малюнок ялинки з
-     пронумерованими кульками — еталон §6, лише відображення, жодних дій. -->
+     пронумерованими кульками — еталон цієї кімнати (garlandReference),
+     лише відображення, жодних дій. -->
 <div class="rounded-xl bg-snow-100 p-4 text-night-900 shadow-lg">
   <p class="text-xs font-semibold tracking-wide text-night-700 uppercase">
     Малюнок ельфів
@@ -22,8 +23,9 @@
     <polygon points="150,116 68,204 232,204" class="fill-pine-700" />
     <!-- Ствол. -->
     <rect x="138" y="204" width="24" height="22" rx="3" class="fill-night-700" />
-    <!-- Пронумеровані кульки: порядок продиктований цьому малюнку (§6). -->
-    @for (bulb of bulbs; track bulb.n) {
+    <!-- Пронумеровані кульки: порядок продиктований цьому малюнку (еталон
+         кімнати — room1.garlandReference). -->
+    @for (bulb of bulbs(); track bulb.n) {
       <circle
         [attr.cx]="bulb.cx"
         [attr.cy]="bulb.cy"
@@ -44,9 +46,10 @@
     }
   </svg>
 
-  <!-- Легенда: номер кульки та колір (§6) — для зручного диктування P1. -->
+  <!-- Легенда: номер кульки та колір еталона кімнати — для зручного
+       диктування P1. -->
   <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
-    @for (bulb of bulbs; track bulb.n) {
+    @for (bulb of bulbs(); track bulb.n) {
       <span class="flex items-center gap-1.5">
         <span class="h-3 w-3 rounded-full" [class]="dotClass(bulb.color)"></span>
         {{ bulb.n }}: {{ bulb.label }}

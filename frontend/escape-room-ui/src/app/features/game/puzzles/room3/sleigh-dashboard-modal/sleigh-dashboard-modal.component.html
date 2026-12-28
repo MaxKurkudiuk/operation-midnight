@@ -1,8 +1,8 @@
 <!-- Індикатори живлення (P1 бачить результат роботи P2 у реальному часі):
      значення room3.engineTemp/engineVoltage зі стану; зелена зона на шкалі —
-     калібрування відображення (контракт §5: 70..80 °C / 220..240 V). -->
+     межі варіанта кімнати зі стану (powerTempMin/Max, powerVoltageMin/Max). -->
 <div class="grid gap-3">
-  <!-- Температура двигуна: шкала 0..100 °C, зона 70..80. -->
+  <!-- Температура двигуна: шкала 0..100 °C, зона — зі стану. -->
   <div
     role="meter"
     aria-label="Температура двигуна"
@@ -20,8 +20,8 @@
     <div class="relative mt-2 h-3 rounded-full bg-night-700" aria-hidden="true">
       <div
         class="absolute inset-y-0 bg-pine-500/50"
-        [style.left.%]="tempZone.left"
-        [style.width.%]="tempZone.width"
+        [style.left.%]="tempZone().left"
+        [style.width.%]="tempZone().width"
       ></div>
       <div
         class="absolute top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow-100"
@@ -30,11 +30,12 @@
     </div>
     <div class="mt-1 flex justify-between font-mono text-[10px] text-snow-500" aria-hidden="true">
       <span>0</span>
+      <span>{{ tempZoneMin() }}–{{ tempZoneMax() }} °C</span>
       <span>{{ tempScaleMax }} °C</span>
     </div>
   </div>
 
-  <!-- Напруга двигуна: шкала 0..260 V, зона 220..240. -->
+  <!-- Напруга двигуна: шкала 0..260 V, зона — зі стану. -->
   <div
     role="meter"
     aria-label="Напруга двигуна"
@@ -50,8 +51,8 @@
     <div class="relative mt-2 h-3 rounded-full bg-night-700" aria-hidden="true">
       <div
         class="absolute inset-y-0 bg-pine-500/50"
-        [style.left.%]="voltZone.left"
-        [style.width.%]="voltZone.width"
+        [style.left.%]="voltZone().left"
+        [style.width.%]="voltZone().width"
       ></div>
       <div
         class="absolute top-1/2 h-5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow-100"
@@ -60,16 +61,16 @@
     </div>
     <div class="mt-1 flex justify-between font-mono text-[10px] text-snow-500" aria-hidden="true">
       <span>0</span>
+      <span>{{ voltZoneMin() }}–{{ voltZoneMax() }} V</span>
       <span>{{ voltScaleMax }} V</span>
     </div>
   </div>
 </div>
 
 <!-- Блок навігатора. Гейт (контракт §5): при isCoordinatesSolved — замість
-     форми стан «Маршрут: NP-90-24» (код — константа відображення з контракту
-     §6, як перфокарта «2027» у pneumatic-receive-modal; диктує його P2 з
-     радара); при !isPowerBalanced — поле й кнопка ВИМКНЕНІ + підказка
-     (текст контракту). Нормалізація коду — ТІЛЬКИ на сервері. -->
+     форми стан «Маршрут: {coordinatesCode}» (код — зі стану кімнати, §4/§6;
+     диктує його P2 з радара); при !isPowerBalanced — поле й кнопка ВИМКНЕНІ +
+     підказка (текст контракту). Нормалізація коду — ТІЛЬКИ на сервері. -->
 <div class="mt-4 border-t border-night-700 pt-4">
   <p class="text-xs font-semibold tracking-wide text-gold-300 uppercase">Навігатор</p>
 
@@ -77,7 +78,7 @@
     <p
       class="mt-2 rounded-lg border border-pine-500/60 bg-pine-800 px-3 py-2 text-center text-sm font-semibold text-snow-100"
     >
-      Маршрут: NP-90-24
+      Маршрут: {{ coordinatesCode() }}
     </p>
   } @else {
     @if (!isPowerBalanced()) {
@@ -94,7 +95,7 @@
         [value]="code()"
         (input)="onCodeInput($event)"
         [disabled]="!isPowerBalanced()"
-        placeholder="Напр. NP-90-24"
+        placeholder="Напр. AB-12-34"
         class="mt-1 w-full rounded-lg border border-night-700 bg-night-900 px-3 py-2 text-snow-100 placeholder:text-snow-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 disabled:cursor-not-allowed disabled:opacity-40"
       />
     </label>

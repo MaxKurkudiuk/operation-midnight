@@ -6,7 +6,7 @@
     Капсула прибула від партнера — час її відкрити.
   </p>
   <!-- R2_OPEN_PACKAGE {}; фідбек сервера («У капсулі перфокарта: код від
-       гаража 2027.») — через тост. -->
+       гаража {code}.») — через тост. -->
   <button
     type="button"
     (click)="open()"
@@ -16,14 +16,14 @@
     Відкрити капсулу
   </button>
 } @else {
-  <!-- Перфокарта: код «2027» — константа контракту §6 (значення для
-       відображення, НЕ дублює стан — у стані лише прапорець isPackageOpened;
-       як записка «104.5 FM» у drawer-modal К1). -->
+  <!-- Перфокарта: код — зі стану кімнати (room2.garageCode, випадковий на
+       кожну гру, §4/§6; після відкриття капсули сервер завжди його
+       передає — як цільова частота «xx.x FM» у drawer-modal К1). -->
   <div class="rounded-xl bg-snow-100 p-4 text-night-900 shadow-lg">
     <p class="text-xs font-semibold tracking-wide text-night-700 uppercase">
       Перфокарта з капсули
     </p>
-    <p class="mt-2 font-mono text-3xl font-bold tracking-wide">2027</p>
+    <p class="mt-2 font-mono text-3xl font-bold tracking-wide">{{ garageCode() }}</p>
   </div>
   <p class="mt-3 text-sm text-snow-300">
     Продиктуйте код партнеру — він відчинить двері гаража.

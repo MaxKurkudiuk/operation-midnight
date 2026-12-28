@@ -7,13 +7,12 @@
   </p>
 } @else {
   <!-- Стилізований екран радара: кільця та перехрестя — токени @theme
-       (pine на night). Код маршруту «NP-90-24» — константа відображення з
-       контракту §6 (у стані лише прапорець isPowerBalanced, сервер код не
-       передає — патерн перфокарти «2027» у pneumatic-receive-modal). -->
+       (pine на night). Код маршруту — зі стану кімнати
+       (room3.coordinatesCode, випадковий на кожну гру, §4/§6). -->
   <div
     class="relative mx-auto aspect-square w-48 rounded-full border-2 border-pine-500/40 bg-night-950"
     role="img"
-    aria-label="Радар показав маршрут: NP-90-24"
+    [attr.aria-label]="'Радар показав маршрут: ' + routeCode()"
   >
     <div class="absolute inset-[14%] rounded-full border border-pine-500/30" aria-hidden="true"></div>
     <div class="absolute inset-[28%] rounded-full border border-pine-500/20" aria-hidden="true"></div>
@@ -23,7 +22,7 @@
       <p
         class="rounded-lg bg-night-900/85 px-3 py-1 font-mono text-xl font-bold tracking-widest text-gold-300"
       >
-        NP-90-24
+        {{ routeCode() }}
       </p>
     </div>
   </div>

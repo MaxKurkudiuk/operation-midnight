@@ -4,10 +4,9 @@ import { GameHubService } from '../../../../../core/services/game-hub.service';
 /**
  * Модалка «Радар» (Гравець 2, Етап 6D): гейт (канон Етапу Б) —
  * !isPowerBalanced → «Немає живлення від генератора.»; інакше —
- * стилізований екран радара з кодом маршруту «NP-90-24» (константа
- * відображення з контракту §6 — у стані лише прапорець isPowerBalanced,
- * сервер код не передає; патерн перфокарти «2027» у
- * pneumatic-receive-modal) + підказка продиктувати код напарнику (його
+ * стилізований екран радара з кодом маршруту ЦІЄЇ кімнати
+ * (room3.coordinatesCode — випадковий на кожну гру, §6; код завжди у
+ * стані, сервер його передає) + підказка продиктувати код напарнику (його
  * P1 вводить на панелі приладів). Жодних дій (довідковий екран). Дані —
  * лише з hub.roomState(); фокус-пастка — у PuzzleModalWrapper.
  */
@@ -23,4 +22,7 @@ export class WeatherRadarModalComponent {
   protected readonly isPowerBalanced = computed(
     () => this.hub.roomState()?.room3?.isPowerBalanced ?? false,
   );
+
+  /** Код маршруту цієї кімнати зі стану («XX-NN-NN», §4/§6). */
+  protected readonly routeCode = computed(() => this.hub.roomState()?.room3?.coordinatesCode ?? '');
 }
